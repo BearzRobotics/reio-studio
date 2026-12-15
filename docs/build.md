@@ -24,3 +24,11 @@ Planned `build.zig.zon` entry (not yet created):
 
 Offline builds: run `zig fetch` once, then build with the populated package cache.
 GTK bindings are undecided; see `docs/decisions/2026-12-14-gtk-bindings.md`.
+
+## Current commands
+
+```text
+zig build test --summary all   # 11 headless tests, synthetic fixtures; passed 2026-12-14 with Zig 0.17.1
+```
+
+No GUI, CLI, GTK or toml-zig code is built yet.

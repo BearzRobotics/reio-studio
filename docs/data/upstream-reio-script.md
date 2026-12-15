@@ -36,3 +36,7 @@ Font cmap (fontTools): complete font maps 2,269 codepoints (space + `U+E000`..`U
 1. Permission to bundle the CSV/fonts, or should the app always require a user-supplied copy?
 2. Which `VERSION` is right, and will CSV column names be stable?
 3. Is there a glyph-to-IPA/canIPA table that may be used with citation?
+
+## Importer check (2026-12-14)
+
+The core importer (`src/core/dataset.zig`) parsed the upstream CSV at the commit above from a scratch copy outside this repository: 2,268 rows, 566 attested, no errors. This one-off run is not part of `zig build test`, which uses synthetic fixtures only.
