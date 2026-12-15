@@ -231,17 +231,16 @@ pub const Browser = struct {
 
         if (self.pinned) |p| {
             const d = query.compare(self.ds.sounds[p], s);
+            var names: [96]u8 = undefined;
+            var w: std.Io.Writer = .fixed(&names);
+            inline for (.{ .{ d.place, "place" }, .{ d.manner, "manner" }, .{ d.voicing, "voicing" }, .{ d.attested, "attested flag" } }) |item| {
+                if (item[0]) w.print("{s}{s}", .{ if (w.end > 0) ", " else "", item[1] }) catch {};
+            }
             var pb: [512]u8 = undefined;
             const t = if (!d.any())
                 fmtZ(&pb, "Compared with pinned U+{X:0>4}: no differences in place, manner, voicing or attested flag.", .{self.ds.sounds[p].codepoint})
             else
-                fmtZ(&pb, "Compared with pinned U+{X:0>4}: differs in{s}{s}{s}{s}.", .{
-                    self.ds.sounds[p].codepoint,
-                    if (d.place) " place," else "",
-                    if (d.manner) " manner," else "",
-                    if (d.voicing) " voicing," else "",
-                    if (d.attested) " attested flag," else "",
-                });
+                fmtZ(&pb, "Compared with pinned U+{X:0>4}: differs in {s}.", .{ self.ds.sounds[p].codepoint, w.buffered() });
             self.pin_status.setText(t orelse "");
         } else self.pin_status.setText("");
     }
