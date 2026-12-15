@@ -1,0 +1,38 @@
+# Upstream dataset: reio-script
+
+Provenance record (SPECS section 3). Inspected 2026-12-14 by reading from GitHub into a scratch directory; **nothing was copied into this repository.**
+
+| Field | Value |
+|---|---|
+| Source | https://github.com/BearzRobotics/reio-script |
+| Commit inspected | `280cdc28365512a611ba438993318b6674517efd` (main, 2026-11-20) |
+| Version | README and CHANGELOG say 0.0.3; the `VERSION` file says `0.0.1`. **Unresolved discrepancy.** |
+| Permissions | `LICENSE`: "All Rights Reserved... No licence is granted." Do not bundle or redistribute. Request permission from the designer. |
+| Review status | Unreviewed draft per upstream README |
+| CSV | `data/REiO-Script-glyphs.csv`, sha256 `65abadabf719e237446d7f86965fef0036fc129e26b4326a60fbe60b42c3fe99` |
+| Fonts | `font/REiO-Script.ttf` sha256 `4b465cd30a080ae35ddac4b3b8f40de2e1ed2af601613c71e6a129d96b1b5be2`; `font/REiO-Script-Attested.ttf` sha256 `6ead25c60c8c819adf1f993e823813a25df49977a8c722aa4f303e4aec37c223` |
+
+## Observed CSV structure (this commit only)
+
+Header, 17 columns:
+`codepoint,glyph,row,col,row_group,row_in_group,col_group,col_in_group,attested_in_speech,has_ink,typing_code,place_code,place_name,place_family,manner,manner_code,voicing`
+
+Measured: 2,268 data rows; codepoints `U+E000`..`U+E8DB`, all unique; typing codes all unique;
+`attested_in_speech` yes=566, no=1,702; `has_ink` yes for all rows; `voicing` voiced=1,134, voiceless=1,134;
+63 distinct place names, 18 distinct manners. This matches upstream's claims; these are observations, not constants.
+
+Font cmap (fontTools): complete font maps 2,269 codepoints (space + `U+E000`..`U+E8DB`); attested font maps 567 (space + 566 PUA, highest `U+E879`). Whether the attested cmap equals the CSV's `attested_in_speech=yes` set was not compared.
+
+## Semantics: what is not established
+
+- **Voicing is inferred.** Upstream `docs/question.md` item 1: the first row of each pair was labelled voiced from weak evidence. The `voicing` column is an unconfirmed editorial label; the importer must carry it as such, not as fact.
+- Upstream reports the legend grid is undecoded (item 2) and the source of the "attested" set is unknown (item 5).
+- Labels are Canepari place/manner names assigned by counting, not a glyph-to-canIPA table (item 4). **No IPA mapping exists in the data**; none may be invented.
+- The CSV has only consonant-style place/manner/voicing; vowel coverage is unknown.
+- Name/credit/licence questions (items 6, 7) are open with the designer.
+
+## Questions for the designer (new from this study)
+
+1. Permission to bundle the CSV/fonts, or should the app always require a user-supplied copy?
+2. Which `VERSION` is right, and will CSV column names be stable?
+3. Is there a glyph-to-IPA/canIPA table that may be used with citation?

@@ -1,0 +1,2 @@
+codepoint,glyph,row,col,row_group,row_in_group,col_group,col_in_group,attested_in_speech,has_ink,typing_code,place_code,place_name,place_family,manner,manner_code,voicing
+U+F0000,s01,1,1,1,1,1,1,yes,yes,s111,0.1,"SYNTH, ""quoted"" place",SYNTH-family,SYNTH-manner,SM,voiced
