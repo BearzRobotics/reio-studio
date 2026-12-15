@@ -2,8 +2,10 @@
 //! RE_iO Studio phonetics core. Must not depend on GTK or any UI toolkit.
 pub const csv = @import("csv.zig");
 pub const dataset = @import("dataset.zig");
+pub const query = @import("query.zig");
 
 test {
     _ = csv;
     _ = dataset;
+    _ = query;
 }
