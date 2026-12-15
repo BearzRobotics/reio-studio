@@ -12,9 +12,9 @@ pdf-zig (writes the PDF export)
   pdf-zig's own notice: its security has not been independently vetted. RE_iO Studio only
   writes PDFs of the user's own transcript with it and does not open PDF files.
 
-gobject (GTK4 bindings, from the Ghostty project's dependency mirror)
-  https://github.com/jwijenbergh/zig-gobject / deps.files.ghostty.org
-  Licence not verified: no licence file in the unpacked package; see
+gobject (GTK4 bindings; same package and hash as DKDE)
+  Fetched from https://deps.files.ghostty.org/gobject-2026-10-02-38-1.tar.zst
+  Upstream project and licence not verified here: no licence file in the unpacked package; see
   docs/decisions/2026-12-14-gtk-bindings.md.
 
 The RE_iO Script glyph table and fonts in data/reio-script/ are MIT-licensed
