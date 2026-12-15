@@ -112,6 +112,25 @@ pub fn withDimension(gpa: std.mem.Allocator, ds: *const Dataset, base: Sound, di
     return search(gpa, ds, f);
 }
 
+/// Sounds that share `base`'s other two dimensions but differ from it in `dim`
+/// (`base` itself excluded). Empty means no such sound; several means ambiguous.
+pub fn related(gpa: std.mem.Allocator, ds: *const Dataset, base_index: u32, dim: Dimension) std.mem.Allocator.Error![]u32 {
+    const base = ds.sounds[base_index];
+    var f: Filter = .{ .place = base.place_name, .manner = base.manner, .voicing = base.voicing };
+    switch (dim) {
+        .place => f.place = null,
+        .manner => f.manner = null,
+        .voicing => f.voicing = null,
+    }
+    var out: std.ArrayList(u32) = .empty;
+    errdefer out.deinit(gpa);
+    for (ds.sounds, 0..) |s, i| {
+        if (i == base_index or !matches(s, f)) continue;
+        try out.append(gpa, @intCast(i));
+    }
+    return out.toOwnedSlice(gpa);
+}
+
 const t = std.testing;
 
 fn loadValid() !Dataset {
@@ -189,4 +208,19 @@ test "change one dimension: single, none and ambiguous results" {
     const same = try withDimension(t.allocator, &ds, ds.sounds[0], .manner, "SYNTH-manner");
     defer t.allocator.free(same);
     try t.expectEqualSlices(u32, &.{0}, same);
+}
+
+test "related excludes the base sound" {
+    var ds = try loadValid();
+    defer ds.deinit();
+    const v = try related(t.allocator, &ds, 0, .voicing);
+    defer t.allocator.free(v);
+    try t.expectEqualSlices(u32, &.{2}, v);
+    // Row 0 and row 1 differ only in place (same manner, same voicing).
+    const p = try related(t.allocator, &ds, 0, .place);
+    defer t.allocator.free(p);
+    try t.expectEqualSlices(u32, &.{1}, p);
+    const m = try related(t.allocator, &ds, 0, .manner);
+    defer t.allocator.free(m);
+    try t.expectEqual(@as(usize, 0), m.len);
 }

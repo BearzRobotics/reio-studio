@@ -34,6 +34,7 @@ pub const Browser = struct {
     glyph: *gtk.Label = undefined,
     detail: *gtk.Label = undefined,
     pin_status: *gtk.Label = undefined,
+    related: *gtk.Label = undefined,
 
     /// Builds the whole view into a box. `arena` owns strings handed to GTK as C strings.
     pub fn build(self: *Browser, arena: std.mem.Allocator, window: *gtk.Widget) !*gtk.Box {
@@ -105,6 +106,9 @@ pub const Browser = struct {
         root.append(self.detail.as(gtk.Widget));
         self.pin_status = label("");
         root.append(self.pin_status.as(gtk.Widget));
+
+        self.related = label("");
+        root.append(self.related.as(gtk.Widget));
 
         const buttons = gtk.Box.new(.horizontal, 6);
         addButton(buttons, "Copy glyph", &onCopyGlyph, self);
@@ -215,6 +219,7 @@ pub const Browser = struct {
             self.glyph.setText("");
             self.detail.setText("Select a sound to see its properties.");
             self.pin_status.setText("");
+            self.related.setText("");
             return;
         };
         const s = self.ds.sounds[sel];
@@ -228,6 +233,8 @@ pub const Browser = struct {
         var db: [1024]u8 = undefined;
         var zb: [1100]u8 = undefined;
         self.detail.setText(fmtZ(&zb, "{s}", .{self.describe(&db, s)}) orelse "");
+
+        self.showRelated(sel);
 
         if (self.pinned) |p| {
             const d = query.compare(self.ds.sounds[p], s);
@@ -243,6 +250,27 @@ pub const Browser = struct {
                 fmtZ(&pb, "Compared with pinned U+{X:0>4}: differs in {s}.", .{ self.ds.sounds[p].codepoint, w.buffered() });
             self.pin_status.setText(t orelse "");
         } else self.pin_status.setText("");
+    }
+
+    /// One line per dimension: sounds sharing the other two dimensions. Says "none" or lists several
+    /// (at most 6) instead of choosing one.
+    fn showRelated(self: *Browser, sel: u32) void {
+        var out: [1536]u8 = undefined;
+        var w: std.Io.Writer = .fixed(&out);
+        inline for (.{ .{ query.Dimension.place, "Other place" }, .{ query.Dimension.manner, "Other manner" }, .{ query.Dimension.voicing, "Other voicing" } }) |item| {
+            const rel = query.related(self.gpa, self.ds, sel, item[0]) catch &.{};
+            defer if (rel.len > 0) self.gpa.free(rel);
+            w.print("{s}, same other two: ", .{item[1]}) catch {};
+            if (rel.len == 0) w.writeAll("none in this dataset") catch {};
+            for (rel[0..@min(rel.len, 6)], 0..) |ri, k| {
+                const r = self.ds.sounds[ri];
+                w.print("{s}U+{X:0>4} {s} ({s})", .{ if (k > 0) "; " else "", r.codepoint, r.typing_code, query.dimensionValue(r, item[0]) }) catch {};
+            }
+            if (rel.len > 6) w.print("; and {d} more", .{rel.len - 6}) catch {};
+            w.writeAll("\n") catch {};
+        }
+        var z: [1600]u8 = undefined;
+        self.related.setText(fmtZ(&z, "{s}", .{w.buffered()}) orelse "");
     }
 
     fn onPin(_: *gtk.Button, self: *Browser) callconv(.c) void {

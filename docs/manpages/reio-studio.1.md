@@ -16,6 +16,7 @@ Starts the graphical program: the sound explorer (SPECS 7.1, partial). With a da
 - a search box and four drop-down filters (place, manner, voicing, attested), combined with AND;
 - the list of matching sounds (codepoint, typing code, place / manner / voicing, "[attested]") and "Showing N of M";
 - a detail pane for the selected sound, with its glyph when the font "RE_iO Script" is installed (otherwise a notice says so and the text description is still complete);
+- under the description, three "related sounds" lines: sounds that share the other two of place, manner and voicing but differ in this one (at most 6 listed, then "and N more"; "none in this dataset" if there are none). Nothing is chosen for you;
 - **Copy glyph** and **Copy description** (to the clipboard), **Pin for comparison** and **Unpin**. While a sound is pinned, selecting another shows which of place, manner, voicing and attested flag differ.
 
 Search is a case-insensitive substring match on place, manner, voicing, typing code, glyph id and place code, and on the codepoint written `U+E000` or `e000`. Queries are cut at 256 bytes.
