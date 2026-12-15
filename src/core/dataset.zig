@@ -62,6 +62,8 @@ pub const Diagnostic = struct {
 pub const Dataset = struct {
     arena: std.heap.ArenaAllocator,
     sounds: []const Sound,
+    /// SHA-256 of the exact input bytes: identifies the revision a project was made against.
+    checksum: [32]u8,
 
     pub fn deinit(self: *Dataset) void {
         self.arena.deinit();
@@ -149,7 +151,9 @@ pub fn parse(gpa: std.mem.Allocator, input: []const u8, diag: *Diagnostic) Error
         }
         try sounds.append(a, s);
     }
-    return .{ .arena = arena, .sounds = try sounds.toOwnedSlice(a) };
+    var sum: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash(input, &sum, .{});
+    return .{ .arena = arena, .sounds = try sounds.toOwnedSlice(a), .checksum = sum };
 }
 
 fn csvFail(diag: *Diagnostic, rec: usize, e: csv.Error) Error {

@@ -3,9 +3,11 @@
 pub const csv = @import("csv.zig");
 pub const dataset = @import("dataset.zig");
 pub const query = @import("query.zig");
+pub const transcript = @import("transcript.zig");
 
 test {
     _ = csv;
     _ = dataset;
     _ = query;
+    _ = transcript;
 }
