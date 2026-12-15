@@ -544,7 +544,8 @@ fn installCss() void {
     css_installed = true;
     const display = gdk.Display.getDefault() orelse return;
     const provider = gtk.CssProvider.new();
-    provider.loadFromString("entry.reio-glyph { font-family: \"" ++ font_family ++ "\"; font-size: 150%; }");
+    provider.loadFromString("entry.reio-glyph { font-family: \"" ++ font_family ++ "\"; font-size: 150%; }\n" ++
+        "textview.reio-glyph-area { font-family: \"" ++ font_family ++ "\", sans-serif; font-size: 125%; }");
     gtk.StyleContext.addProviderForDisplay(display, provider.as(gtk.StyleProvider), gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
 

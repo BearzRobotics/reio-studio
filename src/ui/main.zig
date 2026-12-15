@@ -11,6 +11,7 @@ const config = @import("config");
 const ui = struct {
     const Browser = @import("browser.zig").Browser;
     const TranscriptView = @import("transcript_view.zig").TranscriptView;
+    const DictionaryView = @import("dictionary_view.zig").DictionaryView;
 };
 
 const version = "0.0.0";
@@ -45,6 +46,9 @@ var browser_gpa: std.mem.Allocator = undefined;
 var browser_io: std.Io = undefined;
 var tview: ui.TranscriptView = undefined;
 var tview_built = false;
+var dview: ui.DictionaryView = undefined;
+var dview_built = false;
+var dictionary_path: ?[]const u8 = null;
 var pdf_font_path: ?[]const u8 = null;
 
 fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
@@ -62,6 +66,10 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
             const notebook = gtk.Notebook.new();
             _ = notebook.appendPage(root.as(gtk.Widget), gtk.Label.new("Explorer").as(gtk.Widget));
             _ = notebook.appendPage(tbox.as(gtk.Widget), gtk.Label.new("Transcription").as(gtk.Widget));
+            dview = .{ .gpa = browser_gpa, .io = browser_io, .window = win, .store_path = dictionary_path };
+            dview_built = true;
+            const dbox = dview.build();
+            _ = notebook.appendPage(dbox.as(gtk.Widget), gtk.Label.new("Dictionary").as(gtk.Widget));
             win.setChild(notebook.as(gtk.Widget));
         } else |e| {
             std.debug.print("reio-studio: cannot build the view: {t}\n", .{e});
@@ -86,6 +94,15 @@ fn configPath(gpa: std.mem.Allocator, env: *std.process.Environ.Map) !?[]u8 {
         return try std.fmt.allocPrint(gpa, "{s}/reio-studio/config.toml", .{x});
     if (env.get("HOME")) |h| if (h.len > 0)
         return try std.fmt.allocPrint(gpa, "{s}/.config/reio-studio/config.toml", .{h});
+    return null;
+}
+
+/// Path of the dictionary store (user data), in a string owned by `alloc`, or null.
+fn dictionaryPath(alloc: std.mem.Allocator, env: *std.process.Environ.Map) ?[]u8 {
+    if (env.get("XDG_DATA_HOME")) |x| if (x.len > 0 and x[0] == '/')
+        return std.fmt.allocPrint(alloc, "{s}/reio-studio/dictionary.json", .{x}) catch null;
+    if (env.get("HOME")) |h| if (h.len > 0)
+        return std.fmt.allocPrint(alloc, "{s}/.local/share/reio-studio/dictionary.json", .{h}) catch null;
     return null;
 }
 
@@ -173,6 +190,7 @@ pub fn main(init: std.process.Init) !void {
     browser_gpa = init.gpa;
     browser_io = init.io;
     pdf_font_path = cfg.pdf_font_path;
+    dictionary_path = dictionaryPath(init.arena.allocator(), init.environ_map);
     registerBundledFont(init);
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);
@@ -185,6 +203,7 @@ pub fn main(init: std.process.Init) !void {
     defer app.as(gobject.Object).unref();
     _ = gio.Application.signals.activate.connect(app, ?*anyopaque, &activate, null, .{});
     defer if (tview_built) tview.deinit();
+    defer if (dview_built) dview.deinit();
     var args = [_]?[*:0]const u8{ argv[0], null };
     const status = gio.Application.run(app.as(gio.Application), 1, @ptrCast(&args));
     if (status != 0) std.process.exit(@intCast(status));

@@ -10,7 +10,7 @@ reio-studio - explore, compare and transcribe sounds of the RE_iO script (pre-al
 
 # DESCRIPTION
 
-Starts the graphical program. It has two tabs: **Explorer** (SPECS 7.1, partial) and **Transcription** (SPECS 7.3, partial; see `docs/user/transcription.md` and `reio-transcript(5)`).
+Starts the graphical program. It has three tabs: **Explorer** (SPECS 7.1, partial), **Transcription** (SPECS 7.3, partial; see `docs/user/transcription.md` and `reio-transcript(5)`) and **Dictionary** (SPECS 7.4; see `docs/user/dictionary.md` and `reio-dictionary(5)`).
 
 ## Explorer
 
@@ -64,9 +64,11 @@ Any other argument is an error: a message goes to standard error and the exit st
 
 `~/.cache/reio-studio/REiO-Script.ttf` (or `$XDG_CACHE_HOME/reio-studio/`): at every start the program writes its bundled copy of the font here and registers it with fontconfig for its own process only. Nothing is installed system-wide and no desktop setting changes. The file is a derived copy and may be deleted; it is recreated on the next start. If it cannot be written, a message goes to standard error, glyphs may not display, and the window shows the missing-font notice.
 
+`~/.local/share/reio-studio/dictionary.json` (or `$XDG_DATA_HOME/reio-studio/`): the dictionary store, rewritten atomically after every change. Never overwritten if it exists but cannot be read. See `reio-dictionary(5)`.
+
 # ENVIRONMENT
 
-`XDG_CONFIG_HOME` and `HOME` locate the configuration file (a relative `XDG_CONFIG_HOME` is ignored). Standard GTK variables (`DISPLAY`, `WAYLAND_DISPLAY`, `GTK_THEME`) apply.
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` and `HOME` locate the configuration file, dictionary store and font cache (a relative XDG value is ignored). Standard GTK variables (`DISPLAY`, `WAYLAND_DISPLAY`, `GTK_THEME`) apply.
 
 # EXAMPLES
 
@@ -75,11 +77,11 @@ Any other argument is an error: a message goes to standard error and the exit st
 
 # LIMITATIONS
 
-No dataset selection from the GUI, atlas, dictionary, audio, CLI subcommands or project files exist yet. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults, and keyboard-only use is untested. The whole list is built in memory at start-up. Only `dataset.path` is configurable. See `ai/SPECS.md` for the plan.
+No dataset selection from the GUI, atlas, audio, CLI subcommands or project files exist yet. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults, and keyboard-only use is untested. The whole list is built in memory at start-up. Only `dataset.path` is configurable. See `ai/SPECS.md` for the plan.
 
 # SEE ALSO
 
-`reio-transcript(5)`,
+`reio-transcript(5)`, `reio-dictionary(5)`,
 
 `docs/architecture.md`, `docs/build.md`
 
