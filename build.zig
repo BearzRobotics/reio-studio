@@ -34,7 +34,18 @@ pub fn build(b: *std.Build) void {
     const exe = b.addExecutable(.{ .name = "reio-studio", .root_module = exe_mod });
     b.installArtifact(exe);
 
+    const toml = b.dependency("toml", .{ .target = target, .optimize = optimize }).module("toml");
+    const config_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/config.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "toml", .module = toml }},
+    });
+    exe_mod.addImport("config", config_mod);
+    const config_tests = b.addTest(.{ .root_module = config_mod });
+
     const tests = b.addTest(.{ .root_module = core });
     const test_step = b.step("test", "Run headless core tests");
     test_step.dependOn(&b.addRunArtifact(tests).step);
+    test_step.dependOn(&b.addRunArtifact(config_tests).step);
 }
