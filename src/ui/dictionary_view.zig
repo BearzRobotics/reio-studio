@@ -460,7 +460,7 @@ pub const DictionaryView = struct {
         const n_conf = counts[@backingInt(dict.Action.conflict)];
         const n_rep = counts[@backingInt(dict.Action.repeated_in_file)];
         var dbuf: [700]u8 = undefined;
-        const detail = fmtOr(&dbuf, "See the counts in the window.", "Entries in the file: {d}\n  New: {d}\n  Already here and identical: {d}\n  Same headword and language as one of yours, but different: {d}\n  Repeats of an earlier entry in the same file (skipped): {d}\n\nImported entries are marked [imported] and are read-only. Existing entries are changed only if you choose Replace."", .{ plan.len, n_new, n_same, n_conf, n_rep });
+        const detail = fmtOr(&dbuf, "See the counts in the window.", "Entries in the file: {d}\n  New: {d}\n  Already here and identical: {d}\n  Same headword and language as one of yours, but different: {d}\n  Repeats of an earlier entry in the same file (skipped): {d}\n\nImported entries are marked [imported] and are read-only. Existing entries are changed only if you choose Replace.", .{ plan.len, n_new, n_same, n_conf, n_rep });
         const ask = gtk.AlertDialog.new("Import dictionary");
         ask.setDetail(detail.ptr);
         ask.setButtons(@ptrCast(&[_]?[*:0]const u8{ "Cancel", "Add new only", "Keep both on conflict", "Replace conflicting", null }));
