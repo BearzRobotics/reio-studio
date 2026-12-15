@@ -44,6 +44,17 @@ pub fn build(b: *std.Build) void {
     exe_mod.addImport("config", config_mod);
     const config_tests = b.addTest(.{ .root_module = config_mod });
 
+    // Bundled script data (data/reio-script/PROVENANCE.md): the default dataset and font.
+    const bundled = [_]struct { []const u8, []const u8 }{
+        .{ "bundled-csv", "data/reio-script/REiO-Script-glyphs.csv" },
+        .{ "bundled-font", "data/reio-script/REiO-Script.ttf" },
+    };
+    inline for (bundled) |item| {
+        exe_mod.addAnonymousImport(item[0], .{ .root_source_file = b.path(item[1]) });
+    }
+    core.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
+    exe_mod.linkSystemLibrary("fontconfig", .{});
+
     const tests = b.addTest(.{ .root_module = core });
     const test_step = b.step("test", "Run headless core tests");
     test_step.dependOn(&b.addRunArtifact(tests).step);

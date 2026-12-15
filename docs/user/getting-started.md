@@ -1,16 +1,16 @@
 # Getting started (pre-alpha)
 
-RE_iO Studio does not ship the RE_iO script's data or fonts: they are all rights reserved by their designer, so you supply your own authorized copies.
+RE_iO Studio bundles the RE_iO Script glyph table and font (MIT-licensed, upstream commit 280cdc2; see `data/reio-script/PROVENANCE.md`), so it works with no setup:
 
-## 1. Get the files
+    reio-studio
 
-You need the glyph table (`REiO-Script-glyphs.csv`, the upstream 17-column format; see `docs/data/upstream-reio-script.md`) and, to see glyphs, the font **RE_iO Script**. Check you have permission to use them.
+The font is made available to the program itself only (a copy in `~/.cache/reio-studio/`); nothing is installed system-wide. To use your own glyph table instead, or a newer upstream revision, see the next step. The bundled data is an unreviewed upstream draft.
 
-## 2. Install the font (optional but recommended)
+## 2. Use the font in other programs (optional)
 
-Copy `REiO-Script.ttf` to `~/.local/share/fonts/`, run `fc-cache -f`, and restart the program. Without it the program says so and shows text descriptions only; the glyphs live in the Unicode Private Use Area and no other font draws them.
+To use the glyphs elsewhere, copy `data/reio-script/REiO-Script.ttf` to `~/.local/share/fonts/` and run `fc-cache -f`.
 
-## 3. Start the program
+## 3. Use a different dataset (optional)
 
     reio-studio /path/to/REiO-Script-glyphs.csv
 
@@ -27,5 +27,5 @@ An argument overrides the config file. If the file is rejected, the window names
 |---|---|---|
 | "No dataset loaded. Cannot read ..." | Wrong path or no permission | Check the path; it is read only, never modified |
 | "rejected (...): record N, field ..." | The CSV differs from the expected format | Fix or re-export that record; the header must match the studied upstream revision exactly |
-| Font notice | "RE_iO Script" not found by fontconfig | Step 2 |
+| Font notice | The cache copy could not be written (see the message on standard error) | Make `~/.cache/reio-studio/` writable, or install the font as in step 2 |
 | "Config ...: BadToml" / "WrongType" | Mistake in config.toml | Fix the line shown; the file is never rewritten |

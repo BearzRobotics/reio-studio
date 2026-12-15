@@ -255,3 +255,15 @@ test "surrogate and out-of-range codepoints rejected" {
 fn codepointForTest(s: []const u8, d: *Diagnostic) Error!u21 {
     return codepoint(d, 2, s);
 }
+
+test "bundled upstream dataset imports (commit 280cdc2)" {
+    var d: Diagnostic = .{};
+    var ds = try parse(t.allocator, @embedFile("bundled-csv"), &d);
+    defer ds.deinit();
+    try t.expectEqual(@as(usize, 2268), ds.sounds.len);
+    var attested: usize = 0;
+    for (ds.sounds) |s| attested += @intFromBool(s.attested);
+    try t.expectEqual(@as(usize, 566), attested);
+    try t.expectEqual(@as(u21, 0xE000), ds.sounds[0].codepoint);
+    try t.expectEqual(@as(u21, 0xE8DB), ds.sounds[2267].codepoint);
+}

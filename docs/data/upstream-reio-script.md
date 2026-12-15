@@ -40,3 +40,7 @@ Font cmap (fontTools): complete font maps 2,269 codepoints (space + `U+E000`..`U
 ## Importer check (2026-12-14)
 
 The core importer (`src/core/dataset.zig`) parsed the upstream CSV at the commit above from a scratch copy outside this repository: 2,268 rows, 566 attested, no errors. This one-off run is not part of `zig build test`, which uses synthetic fixtures only.
+
+## Update 2026-12-15: bundled copy
+
+The owner stated that the script's designer gave permission to publish the script as open source under MIT. The CSV and both fonts at the commit above are now bundled byte for byte in `data/reio-script/` with an MIT `LICENSE` and `PROVENANCE.md`. The "Permissions" row above is historical: upstream's `LICENSE` was changed to MIT in commit `0381fd9` the same day (licence and docs only; the CSV and fonts are unchanged). The fonts' embedded copyright string still says "All rights reserved".

@@ -20,7 +20,8 @@ const help_text =
     \\Explore, compare and transcribe sounds of the RE_iO script (pre-alpha).
     \\
     \\DATASET.csv is a local glyph table in the upstream format. It overrides
-    \\dataset.path in ~/.config/reio-studio/config.toml. Nothing is downloaded.
+    \\dataset.path in ~/.config/reio-studio/config.toml. Without either, the
+    \\bundled RE_iO Script data and font are used. Nothing is downloaded.
     \\
     \\Options:
     \\  -h, --help     Print this help to standard output and exit.
@@ -77,19 +78,52 @@ fn configPath(gpa: std.mem.Allocator, env: *std.process.Environ.Map) !?[]u8 {
     return null;
 }
 
+/// Parses `bytes` into `state`; on failure fills `state.problem`. `source` is shown to the user.
+fn loadBytes(init: std.process.Init, bytes: []const u8, source: []const u8) void {
+    var diag: reio.dataset.Diagnostic = .{};
+    state.dataset = reio.dataset.parse(init.gpa, bytes, &diag) catch |e| {
+        state.problem = std.fmt.allocPrint(init.arena.allocator(), "{s} rejected ({t}): record {d}, field '{s}': {s}", .{ source, e, diag.record, diag.field, diag.message }) catch "Dataset rejected.";
+        return;
+    };
+    state.source = init.arena.allocator().dupe(u8, source) catch "dataset";
+}
+
 fn loadDataset(init: std.process.Init, path: []const u8) void {
-    const gpa = init.gpa;
-    const bytes = std.Io.Dir.cwd().readFileAlloc(init.io, path, gpa, .limited(reio.dataset.max_input_bytes)) catch |e| {
+    const bytes = std.Io.Dir.cwd().readFileAlloc(init.io, path, init.gpa, .limited(reio.dataset.max_input_bytes)) catch |e| {
         state.problem = std.fmt.allocPrint(init.arena.allocator(), "Cannot read {s}: {t}", .{ path, e }) catch "Cannot read dataset file.";
         return;
     };
-    defer gpa.free(bytes);
-    var diag: reio.dataset.Diagnostic = .{};
-    state.dataset = reio.dataset.parse(gpa, bytes, &diag) catch |e| {
-        state.problem = std.fmt.allocPrint(init.arena.allocator(), "{s} rejected ({t}): record {d}, field '{s}': {s}", .{ path, e, diag.record, diag.field, diag.message }) catch "Dataset rejected.";
+    defer init.gpa.free(bytes);
+    loadBytes(init, bytes, path);
+}
+
+extern fn FcConfigAppFontAddFile(config: ?*anyopaque, file: [*:0]const u8) c_int;
+
+/// Makes the bundled font available to this process only (nothing is installed system-wide):
+/// it is written under the user's cache directory and registered with fontconfig. Must run
+/// before GTK/Pango first lists fonts. Failure is reported on stderr and is not fatal.
+fn registerBundledFont(init: std.process.Init) void {
+    const gpa = init.gpa;
+    const base = blk: {
+        if (init.environ_map.get("XDG_CACHE_HOME")) |x| if (x.len > 0 and x[0] == '/') break :blk gpa.dupe(u8, x) catch return;
+        const h = init.environ_map.get("HOME") orelse return;
+        break :blk std.fmt.allocPrint(gpa, "{s}/.cache", .{h}) catch return;
+    };
+    defer gpa.free(base);
+    const dir = std.fmt.allocPrint(gpa, "{s}/reio-studio", .{base}) catch return;
+    defer gpa.free(dir);
+    const path = std.fmt.allocPrintSentinel(gpa, "{s}/REiO-Script.ttf", .{dir}, 0) catch return;
+    defer gpa.free(path);
+    std.Io.Dir.cwd().createDirPath(init.io, dir) catch |e| {
+        std.debug.print("reio-studio: cannot create {s}: {t}; glyphs may not display\n", .{ dir, e });
         return;
     };
-    state.source = init.arena.allocator().dupe(u8, path) catch "dataset";
+    std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = path, .data = @embedFile("bundled-font") }) catch |e| {
+        std.debug.print("reio-studio: cannot write {s}: {t}; glyphs may not display\n", .{ path, e });
+        return;
+    };
+    if (FcConfigAppFontAddFile(null, path.ptr) == 0)
+        std.debug.print("reio-studio: fontconfig refused {s}\n", .{path});
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -128,7 +162,12 @@ pub fn main(init: std.process.Init) !void {
     }
     browser_arena = init.arena.allocator();
     browser_gpa = init.gpa;
-    if (operand orelse cfg.dataset_path) |p| loadDataset(init, p);
+    registerBundledFont(init);
+    if (operand orelse cfg.dataset_path) |p| {
+        loadDataset(init, p);
+    } else if (state.problem.len == 0) {
+        loadBytes(init, @embedFile("bundled-csv"), "bundled RE_iO Script data (upstream commit 280cdc2, v0.0.3)");
+    }
     defer if (state.dataset) |*d| d.deinit();
 
     const app = gtk.Application.new("org.reio.studio", .{});

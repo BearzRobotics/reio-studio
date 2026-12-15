@@ -29,3 +29,5 @@ Import is transactional: any row error rejects the whole file with row/field dia
 - `src/ui/browser.zig`: the explorer view (search, filters, list, detail, pin, copy) over a borrowed dataset; the detail pane lists `related` sounds per dimension (checked in a screenshot with the real CSV).
 - `src/app/config.zig`: `config.toml` parser (toml-zig, tight limits); GUI-free, so it can be tested headless.
 - Not yet: file I/O, provenance record, indexes, CLI, GUI, config .
+
+- Bundled data (`data/reio-script/`, MIT): the CSV is embedded in the executable and the core test build; the font is embedded, written to the user cache at start-up and registered with fontconfig for the process.

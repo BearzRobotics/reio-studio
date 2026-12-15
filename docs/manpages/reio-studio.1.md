@@ -21,7 +21,7 @@ Starts the graphical program: the sound explorer (SPECS 7.1, partial). With a da
 
 Search is a case-insensitive substring match on place, manner, voicing, typing code, glyph id and place code, and on the codepoint written `U+E000` or `e000`. Queries are cut at 256 bytes.
 
-Without a dataset, or if loading failed, the window says "No dataset loaded" and why. There is no File > Open yet: the dataset is chosen at start-up. The program does not use the network and changes no desktop setting; it follows the GTK system theme.
+If a dataset you named could not be loaded, the window says "No dataset loaded" and why. There is no File > Open yet: the dataset is chosen at start-up. The program does not use the network and changes no desktop setting; it follows the GTK system theme.
 
 # OPTIONS
 
@@ -32,7 +32,7 @@ Without a dataset, or if loading failed, the window says "No dataset loaded" and
 : Print `reio-studio VERSION` to standard output and exit with status 0. Needs no display.
 
 DATASET.csv
-: Optional local file in the upstream 17-column glyph-table format (see `docs/data/upstream-reio-script.md`). Overrides `dataset.path` from the configuration file. At most one operand. Read once, at most 16 MiB and 100,000 rows; UTF-8 required. Any invalid row rejects the whole file, and the window shows the record number, field and reason. Nothing is written or downloaded.
+: Optional local file in the upstream 17-column glyph-table format (see `docs/data/upstream-reio-script.md`). Overrides `dataset.path` from the configuration file. With neither, the bundled RE_iO Script data (upstream commit 280cdc2, MIT, see `data/reio-script/PROVENANCE.md`) is used. At most one operand. Read once, at most 16 MiB and 100,000 rows; UTF-8 required. Any invalid row rejects the whole file, and the window shows the record number, field and reason. Nothing is written or downloaded.
 
 Any other argument is an error: a message goes to standard error and the exit status is 2. Arguments are checked before GTK starts. Options are not combinable and take no values.
 
@@ -54,6 +54,10 @@ Any other argument is an error: a message goes to standard error and the exit st
 | Key | Type | Meaning |
 |---|---|---|
 | `dataset.path` | string | Local CSV to load at start-up. Must not be empty. Unknown keys are ignored. |
+
+# FILES
+
+`~/.cache/reio-studio/REiO-Script.ttf` (or `$XDG_CACHE_HOME/reio-studio/`): at every start the program writes its bundled copy of the font here and registers it with fontconfig for its own process only. Nothing is installed system-wide and no desktop setting changes. The file is a derived copy and may be deleted; it is recreated on the next start. If it cannot be written, a message goes to standard error, glyphs may not display, and the window shows the missing-font notice.
 
 # ENVIRONMENT
 
