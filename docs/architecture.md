@@ -25,5 +25,7 @@ Import is transactional: any row error rejects the whole file with row/field dia
 - `src/core/csv.zig`: RFC 4180 reader over an in-memory buffer; validates UTF-8, strips a BOM, rejects unterminated or stray quotes. Fields are copied into the caller's arena.
 - `src/core/dataset.zig`: validates the exact 17-column upstream header, field types, codepoint scalar range, duplicate codepoints and typing codes; limits 16 MiB / 100,000 rows. Returns an arena-owned `Dataset` or a `Diagnostic` (record, field, message). Any error rejects the whole input. Labels are verbatim; `voicing` is an unconfirmed upstream label.
 - `src/ui/main.zig`: GUI entry point (GPL). `--help`/`--version` before GTK starts; loads the dataset (operand, else config), lists sounds in a `GtkListBox`, and shows load errors in the window. The dataset lives for the whole run.
+- `src/core/query.zig`: `Filter`/`matches`/`search`, `distinct` values per dimension, `compare` and `withDimension` (change one dimension, keep the others; may return none or several, which callers must show). Exact-string comparison of labels; no phonetic inference.
+- `src/ui/browser.zig`: the explorer view (search, filters, list, detail, pin, copy) over a borrowed dataset; `withDimension` is not wired into the GUI yet.
 - `src/app/config.zig`: `config.toml` parser (toml-zig, tight limits); GUI-free, so it can be tested headless.
 - Not yet: file I/O, provenance record, indexes, CLI, GUI, config .

@@ -8,6 +8,9 @@ const gobject = @import("gobject2");
 const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const config = @import("config");
+const ui = struct {
+    const Browser = @import("browser.zig").Browser;
+};
 
 const version = "0.0.0";
 
@@ -34,50 +37,34 @@ const State = struct {
 };
 var state: State = .{};
 
+var browser: ui.Browser = undefined;
+var browser_arena: std.mem.Allocator = undefined;
+var browser_gpa: std.mem.Allocator = undefined;
+
 fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     const window = gtk.ApplicationWindow.new(app);
     const win = window.as(gtk.Window);
     win.setTitle("RE_iO Studio");
-    win.setDefaultSize(900, 600);
+    win.setDefaultSize(1000, 700);
 
-    const box = gtk.Box.new(.vertical, 6);
-    const status = gtk.Label.new(null);
-    status.setXalign(0);
-    status.setWrap(1);
-    status.setSelectable(0);
-    box.append(status.as(gtk.Widget));
-
-    if (state.dataset) |ds| {
-        var attested: usize = 0;
-        for (ds.sounds) |snd| attested += @intFromBool(snd.attested);
-        var buf: [1024]u8 = undefined;
-        const text = fmtZ(&buf, "{s}: {d} sounds, {d} marked attested (upstream assertion, not verified). " ++
-            "Voicing labels are upstream's unconfirmed inference. No IPA mappings are available.", .{ state.source, ds.sounds.len, attested }) orelse "dataset loaded";
-        status.setText(text.ptr);
-
-        const list = gtk.ListBox.new();
-        list.setSelectionMode(.browse);
-        for (ds.sounds) |snd| {
-            var rb: [512]u8 = undefined;
-            const row = fmtZ(&rb, "U+{X:0>4}  {s}  {s} / {s} / {s}{s}", .{
-                snd.codepoint,                            snd.typing_code, snd.place_name, snd.manner, snd.voicing,
-                if (snd.attested) "  [attested]" else "",
-            }) orelse continue;
-            const l = gtk.Label.new(row.ptr);
-            l.setXalign(0);
-            list.append(l.as(gtk.Widget));
+    if (state.dataset) |*ds| {
+        browser = .{ .gpa = browser_gpa, .ds = ds, .source = state.source };
+        if (browser.build(browser_arena, win.as(gtk.Widget))) |root| {
+            win.setChild(root.as(gtk.Widget));
+        } else |e| {
+            std.debug.print("reio-studio: cannot build the view: {t}\n", .{e});
+            std.process.exit(1);
         }
-        const scroll = gtk.ScrolledWindow.new();
-        scroll.setChild(list.as(gtk.Widget));
-        scroll.as(gtk.Widget).setVexpand(1);
-        box.append(scroll.as(gtk.Widget));
     } else {
+        const status = gtk.Label.new(null);
+        status.setXalign(0);
+        status.setWrap(1);
         var buf: [1024]u8 = undefined;
         const text = fmtZ(&buf, "No dataset loaded. {s}\nGive a CSV file as an argument or set dataset.path in " ++
             "~/.config/reio-studio/config.toml.", .{state.problem}) orelse "No dataset loaded.";
         status.setText(text.ptr);
+        win.setChild(status.as(gtk.Widget));
     }
-    win.setChild(box.as(gtk.Widget));
     win.present();
 }
 
@@ -139,6 +126,8 @@ pub fn main(init: std.process.Init) !void {
             }
         }
     }
+    browser_arena = init.arena.allocator();
+    browser_gpa = init.gpa;
     if (operand orelse cfg.dataset_path) |p| loadDataset(init, p);
     defer if (state.dataset) |*d| d.deinit();
 

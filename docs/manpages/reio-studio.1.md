@@ -10,7 +10,17 @@ reio-studio - explore, compare and transcribe sounds of the RE_iO script (pre-al
 
 # DESCRIPTION
 
-Starts the graphical program. In this pre-alpha build it opens one window titled "RE_iO Studio". If a dataset was given it lists every sound (codepoint, typing code, place, manner, voicing, and an "[attested]" mark) and a summary line; otherwise, or if loading failed, it says "No dataset loaded" and why. There is no File > Open yet: the dataset is chosen at start-up. Glyphs are not drawn yet. The window uses the GTK system theme and changes nothing in the desktop settings. The program does not use the network.
+Starts the graphical program: the sound explorer (SPECS 7.1, partial). With a dataset loaded it shows:
+
+- a summary line and two reminders: the attested flags are upstream's assertion, and the voicing labels are upstream's unconfirmed inference. No IPA mappings exist;
+- a search box and four drop-down filters (place, manner, voicing, attested), combined with AND;
+- the list of matching sounds (codepoint, typing code, place / manner / voicing, "[attested]") and "Showing N of M";
+- a detail pane for the selected sound, with its glyph when the font "RE_iO Script" is installed (otherwise a notice says so and the text description is still complete);
+- **Copy glyph** and **Copy description** (to the clipboard), **Pin for comparison** and **Unpin**. While a sound is pinned, selecting another shows which of place, manner, voicing and attested flag differ.
+
+Search is a case-insensitive substring match on place, manner, voicing, typing code, glyph id and place code, and on the codepoint written `U+E000` or `e000`. Queries are cut at 256 bytes.
+
+Without a dataset, or if loading failed, the window says "No dataset loaded" and why. There is no File > Open yet: the dataset is chosen at start-up. The program does not use the network and changes no desktop setting; it follows the GTK system theme.
 
 # OPTIONS
 
@@ -55,7 +65,7 @@ Any other argument is an error: a message goes to standard error and the exit st
 
 # LIMITATIONS
 
-No dataset selection from the GUI, search, filtering, comparison, glyph rendering, CLI subcommands or project files exist yet. Only `dataset.path` is configurable. See `ai/SPECS.md` for the plan.
+No dataset selection from the GUI, atlas, transcription, dictionary, audio, CLI subcommands or project files exist yet. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults, and keyboard-only use is untested. The whole list is built in memory at start-up. Only `dataset.path` is configurable. See `ai/SPECS.md` for the plan.
 
 # SEE ALSO
 
