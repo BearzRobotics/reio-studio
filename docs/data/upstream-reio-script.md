@@ -21,7 +21,7 @@ Measured: 2,268 data rows; codepoints `U+E000`..`U+E8DB`, all unique; typing cod
 `attested_in_speech` yes=566, no=1,702; `has_ink` yes for all rows; `voicing` voiced=1,134, voiceless=1,134;
 63 distinct place names, 18 distinct manners. This matches upstream's claims; these are observations, not constants.
 
-Font cmap (fontTools): complete font maps 2,269 codepoints (space + `U+E000`..`U+E8DB`); attested font maps 567 (space + 566 PUA, highest `U+E879`). Whether the attested cmap equals the CSV's `attested_in_speech=yes` set was not compared.
+Font cmap (fontTools): complete font maps 2,269 codepoints (space + `U+E000`..`U+E8DB`); attested font maps 567 (space + 566 PUA, highest `U+E879`). Compared: the attested font's non-space codepoints equal exactly the CSV's `attested_in_speech=yes` set (566, zero differences).
 
 ## Semantics: what is not established
 
