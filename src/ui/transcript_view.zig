@@ -11,6 +11,7 @@ const gdk = @import("gdk4");
 const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const files = @import("files");
+const pdf_export = @import("pdf_export");
 const Browser = @import("browser.zig").Browser;
 const tr = reio.transcript;
 
@@ -19,7 +20,7 @@ const col_names = [_][:0]const u8{ "Text", "IPA", "RE_iO", "Note" };
 
 const Cell = struct { view: *TranscriptView, seg: usize, col: tr.Column };
 
-const Pending = enum { none, save_as, open, export_text, export_csv };
+const Pending = enum { none, save_as, open, export_text, export_csv, export_pdf };
 const Discard = enum { new, open, close };
 
 pub const TranscriptView = struct {
@@ -27,6 +28,8 @@ pub const TranscriptView = struct {
     io: std.Io,
     browser: *Browser,
     window: *gtk.Window,
+    /// Optional TrueType font path from config (`pdf.font`), borrowed; null if unset.
+    pdf_font_path: ?[]const u8 = null,
 
     t: tr.Transcript,
     path: ?[]u8 = null,
@@ -65,6 +68,7 @@ pub const TranscriptView = struct {
         _ = self.button(bar, "Save As…", "Save under a new name", &onSaveAs);
         _ = self.button(bar, "Export text…", "Export plain text", &onExportText);
         _ = self.button(bar, "Export CSV…", "Export CSV (text, ipa, reio, note)", &onExportCsv);
+        _ = self.button(bar, "Export PDF…", "Export a PDF with the RE_iO font embedded", &onExportPdf);
         self.undo_btn = self.button(bar, "Undo", "Undo the last change", &onUndo);
         self.redo_btn = self.button(bar, "Redo", "Redo", &onRedo);
         root.append(bar.as(gtk.Widget));
@@ -386,6 +390,11 @@ pub const TranscriptView = struct {
                 dlg.setInitialName("transcript.txt");
                 dlg.save(self.window, null, &onFileChosen, self);
             },
+            .export_pdf => {
+                dlg.setTitle("Export PDF");
+                dlg.setInitialName("transcript.pdf");
+                dlg.save(self.window, null, &onFileChosen, self);
+            },
             .export_csv => {
                 dlg.setTitle("Export CSV");
                 dlg.setInitialName("transcript.csv");
@@ -414,6 +423,7 @@ pub const TranscriptView = struct {
             .save_as => self.saveTo(path),
             .export_text => self.exportTo(path, false),
             .export_csv => self.exportTo(path, true),
+            .export_pdf => self.exportPdf(path),
             .none => {},
         }
     }
@@ -434,6 +444,37 @@ pub const TranscriptView = struct {
     }
     fn onExportCsv(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
         self.showFileDialog(.export_csv);
+    }
+
+    fn onExportPdf(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
+        self.showFileDialog(.export_pdf);
+    }
+
+    fn exportPdf(self: *TranscriptView, path: []const u8) void {
+        const body: ?[]u8 = if (self.pdf_font_path) |fp| files.readAll(self.gpa, self.io, fp) catch |e| {
+            var buf: [600]u8 = undefined;
+            return self.setStatus(std.fmt.bufPrint(&buf, "Not exported: cannot read the PDF font {s}: {t}.", .{ fp, e }) catch "Not exported: cannot read the PDF font.");
+        } else null;
+        defer if (body) |b| self.gpa.free(b);
+        var rep: pdf_export.Report = .{};
+        const bytes = pdf_export.render(self.gpa, &self.t, .{
+            .reio_font = @embedFile("bundled-font"),
+            .body_font = body,
+            .title = self.t.title,
+        }, &rep) catch |e| {
+            var buf: [800]u8 = undefined;
+            return self.setStatus(switch (e) {
+                error.UncoveredText => std.fmt.bufPrint(&buf, "Not exported: segment {d}, {s} contains U+{X:0>4}, which no available PDF font can draw. Set pdf.font in ~/.config/reio-studio/config.toml to a TrueType font that covers it. Nothing was changed or dropped.", .{ rep.segment + 1, col_names[@backingInt(rep.column)], rep.character }) catch "Not exported: a character cannot be drawn.",
+                error.FontRefused => "Not exported: a font was refused (not a usable TrueType font, or it forbids embedding).",
+                else => std.fmt.bufPrint(&buf, "Not exported: {t}.", .{e}) catch "Not exported.",
+            });
+        };
+        defer self.gpa.free(bytes);
+        files.writeAtomic(self.io, path, bytes) catch |e| {
+            var buf: [600]u8 = undefined;
+            return self.setStatus(std.fmt.bufPrint(&buf, "Not exported: {t} ({s}).", .{ e, path }) catch "Not exported.");
+        };
+        self.setStatus("Exported PDF (RE_iO Script font embedded; only the glyphs used are stored).");
     }
 
     fn saveTo(self: *TranscriptView, path: []const u8) void {

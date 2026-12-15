@@ -42,6 +42,8 @@ Plain text: per segment, the non-empty tracks as lines `Text: `, `IPA: `, `RE_iO
 
 CSV: header `text,ipa,reio,note`, every field quoted, quotes doubled, LF line ends, UTF-8.
 
+PDF: A4 portrait, written with pdf-zig. Per segment, a block with the non-empty tracks labelled Text, IPA, RE_iO and Note (title in bold at the top if set), wrapped at spaces (an over-long word breaks by character), 11 pt body and 15 pt RE_iO, pages added as needed. The RE_iO Script font is embedded as a subset. Text, IPA and Note use built-in Helvetica when every character is WinAnsi, otherwise the TrueType font named by `pdf.font` in the configuration file (also embedded as a subset). A character no font can draw makes the export fail before anything is written (`UncoveredText`: segment, track and codepoint are reported). Tabs are printed as spaces; nothing else is changed. PDF metadata: title only.
+
 # SAVING
 
 Files are written to a temporary file in the destination directory, flushed, then renamed over the destination. If any step fails the old file is untouched and the error is shown.

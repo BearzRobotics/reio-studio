@@ -4,6 +4,10 @@
     .version = "0.0.0",
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
+        .pdf = .{
+            .url = "https://github.com/BearzRobotics/pdf-zig/releases/download/v0.14.0/pdf-0.14.0.tar.gz",
+            .hash = "pdf-0.14.0-H1tZ4myiUwBEvKnDuGqZzZ5wj1qbM7qYC8V-iPOVMgnj",
+        },
         .toml = .{
             .url = "https://github.com/BearzRobotics/toml-zig/releases/download/v0.4.0/toml-0.4.0.tar.gz",
             .hash = "toml-0.4.0-dDatLG9BBAB97zJ1cEo-fK_yKQU_zLEaIXKvGGBcUvLD",

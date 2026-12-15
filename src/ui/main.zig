@@ -45,6 +45,7 @@ var browser_gpa: std.mem.Allocator = undefined;
 var browser_io: std.Io = undefined;
 var tview: ui.TranscriptView = undefined;
 var tview_built = false;
+var pdf_font_path: ?[]const u8 = null;
 
 fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     const window = gtk.ApplicationWindow.new(app);
@@ -55,7 +56,7 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     if (state.dataset) |*ds| {
         browser = .{ .gpa = browser_gpa, .ds = ds, .source = state.source };
         if (browser.build(browser_arena, win.as(gtk.Widget))) |root| {
-            tview = .{ .gpa = browser_gpa, .io = browser_io, .browser = &browser, .window = win, .t = undefined };
+            tview = .{ .gpa = browser_gpa, .io = browser_io, .browser = &browser, .window = win, .pdf_font_path = pdf_font_path, .t = undefined };
             tview_built = true;
             const tbox = tview.build();
             const notebook = gtk.Notebook.new();
@@ -155,24 +156,23 @@ pub fn main(init: std.process.Init) !void {
 
     var cfg: config.Config = .{};
     defer cfg.deinit(init.gpa);
-    if (operand == null) {
-        if (try configPath(init.gpa, init.environ_map)) |cp| {
-            defer init.gpa.free(cp);
-            if (std.Io.Dir.cwd().readFileAlloc(init.io, cp, init.gpa, .limited(1 << 20))) |text| {
-                defer init.gpa.free(text);
-                var mbuf: [256]u8 = undefined;
-                var msg: []const u8 = "";
-                if (config.parse(init.gpa, text, &mbuf, &msg)) |c| cfg = c else |e| {
-                    state.problem = std.fmt.allocPrint(init.arena.allocator(), "Config {s}: {t}: {s}.", .{ cp, e, msg }) catch "Bad config.";
-                }
-            } else |e| if (e != error.FileNotFound) {
-                state.problem = std.fmt.allocPrint(init.arena.allocator(), "Cannot read config {s}: {t}.", .{ cp, e }) catch "Bad config.";
+    if (try configPath(init.gpa, init.environ_map)) |cp| {
+        defer init.gpa.free(cp);
+        if (std.Io.Dir.cwd().readFileAlloc(init.io, cp, init.gpa, .limited(1 << 20))) |text| {
+            defer init.gpa.free(text);
+            var mbuf: [256]u8 = undefined;
+            var msg: []const u8 = "";
+            if (config.parse(init.gpa, text, &mbuf, &msg)) |c| cfg = c else |e| {
+                state.problem = std.fmt.allocPrint(init.arena.allocator(), "Config {s}: {t}: {s}.", .{ cp, e, msg }) catch "Bad config.";
             }
+        } else |e| if (e != error.FileNotFound) {
+            state.problem = std.fmt.allocPrint(init.arena.allocator(), "Cannot read config {s}: {t}.", .{ cp, e }) catch "Bad config.";
         }
     }
     browser_arena = init.arena.allocator();
     browser_gpa = init.gpa;
     browser_io = init.io;
+    pdf_font_path = cfg.pdf_font_path;
     registerBundledFont(init);
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);

@@ -5,6 +5,9 @@
 //! ```toml
 //! [dataset]
 //! path = "/home/me/reio/REiO-Script-glyphs.csv"   # local file the user supplies
+//!
+//! [pdf]
+//! font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"   # TrueType font for IPA etc. in PDF export
 //! ```
 //!
 //! Unknown keys are ignored. A key with the wrong type is an error, not silently defaulted.
@@ -15,9 +18,12 @@ const toml = @import("toml");
 pub const Config = struct {
     /// Owned by the caller's allocator; null when not configured.
     dataset_path: ?[]const u8 = null,
+    /// TrueType font for transcript characters outside WinAnsi in PDF export; null if unset.
+    pdf_font_path: ?[]const u8 = null,
 
     pub fn deinit(self: *Config, gpa: std.mem.Allocator) void {
         if (self.dataset_path) |p| gpa.free(p);
+        if (self.pdf_font_path) |p| gpa.free(p);
         self.* = .{};
     }
 };
@@ -60,6 +66,28 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, buf: []u8, message: *[]co
             },
         };
     }
+    if (doc.root.get("pdf")) |pv| {
+        const table = switch (pv) {
+            .table => |tb| tb,
+            else => {
+                message.* = "[pdf] must be a table";
+                return error.WrongType;
+            },
+        };
+        if (table.get("font")) |fv| switch (fv) {
+            .string => |s| {
+                if (s.len == 0) {
+                    message.* = "pdf.font must not be empty";
+                    return error.EmptyPath;
+                }
+                cfg.pdf_font_path = try gpa.dupe(u8, s);
+            },
+            else => {
+                message.* = "pdf.font must be a string";
+                return error.WrongType;
+            },
+        };
+    }
     return cfg;
 }
 
@@ -78,6 +106,15 @@ test "dataset path and unknown keys" {
     var cfg = try parse(t.allocator, "other = 1\n[dataset]\npath = \"/x/y.csv\"\n", &buf, &msg);
     defer cfg.deinit(t.allocator);
     try t.expectEqualStrings("/x/y.csv", cfg.dataset_path.?);
+}
+
+test "pdf font key" {
+    var buf: [128]u8 = undefined;
+    var msg: []const u8 = "";
+    var cfg = try parse(t.allocator, "[pdf]\nfont = \"/f.ttf\"\n", &buf, &msg);
+    defer cfg.deinit(t.allocator);
+    try t.expectEqualStrings("/f.ttf", cfg.pdf_font_path.?);
+    try t.expectError(error.WrongType, parse(t.allocator, "[pdf]\nfont = 1\n", &buf, &msg));
 }
 
 test "errors carry a message" {

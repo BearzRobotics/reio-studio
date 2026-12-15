@@ -10,7 +10,7 @@ checked on the developer machine on 2026-12-14; it is not a support matrix.
 | GLib / Pango | 2.88.0 / 1.57.0 | `pkg-config --modversion` |
 | toml-zig | v0.4.0, hash `toml-0.4.0-dDatLG9BBAB97zJ1cEo-fK_yKQU_zLEaIXKvGGBcUvLD` | `zig fetch <release tarball>` |
 
-Planned `build.zig.zon` entry (not yet created):
+Dependencies in `build.zig.zon` (toml-zig and pdf-zig v0.14.0, hash `pdf-0.14.0-H1tZ4myiUwBEvKnDuGqZzZ5wj1qbM7qYC8V-iPOVMgnj`, same as DKDE; gobject). The toml-zig entry as pinned:
 
 ```zig
 .minimum_zig_version = "0.17.1",
@@ -43,3 +43,5 @@ With the real upstream CSV (a copy outside this repository) the window was start
 2026-12-15: with no arguments the window loaded the bundled dataset (2,268 rows), registered the bundled font by itself and drew the glyph, with no font notice (screenshot, X11). The embedded CSV is also checked by a test (2,268 sounds, 566 attested). The font is registered via fontconfig (`libfontconfig`, linked from the system).
 
 2026-12-15, Transcription tab (X11, driven with xdotool, screenshots): add segment, typing, Insert codes (two glyphs inserted, unknown token kept and reported), Save As to a file (valid JSON, glyph codepoints U+E000/U+E001 verified with Python), Open from a new session ("Opened.", no dataset warning), Find next (selected the matching cell in segment 2), Undo (cleared the typed text as one step). Core tests cover undo/redo, JSON round trip, malformed files and exports; `files.zig` tests cover atomic replace and failed writes. NOT verified: the discard-changes prompt on close/New/Open (the window manager could not be told to close the window by script), Export text/CSV through the dialog, Delete segment and Insert selected sound in the GUI, the dataset-mismatch warning in the GUI (covered by a core test only), Wayland, keyboard-only use.
+
+2026-12-15, PDF export: unit tests (valid PDF opens in pdf-zig, uncovered characters reported with segment/track/codepoint, multi-page wrap incl. a 400-character word, empty transcript). Through the GUI with a demo project and `pdf.font` = DejaVu Sans: a PDF was written; `pdftotext` extracted the title, wrapped text, IPA and labels; `pdffonts` listed embedded subsets of DejaVuSans and REiO-Script-Regular; `pdftoppm` rendered the glyphs. Not verified: other PDF viewers, printing, PDF/A, the failure message in the GUI, a font that forbids embedding.

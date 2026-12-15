@@ -50,7 +50,7 @@ Any other argument is an error: a message goes to standard error and the exit st
 
 # CONFIGURATION
 
-`$XDG_CONFIG_HOME/reio-studio/config.toml` (default `~/.config/reio-studio/config.toml`), TOML read with toml-zig, only when no operand is given. A missing file is fine. A malformed file or wrong type is reported in the window and ignored; the program does not rewrite it.
+`$XDG_CONFIG_HOME/reio-studio/config.toml` (default `~/.config/reio-studio/config.toml`), TOML read with toml-zig, read at start-up (with an operand, only `dataset.path` is overridden). A missing file is fine. A malformed file or wrong type is reported in the window and ignored; the program does not rewrite it.
 
     [dataset]
     path = "/home/me/reio/REiO-Script-glyphs.csv"
@@ -58,6 +58,7 @@ Any other argument is an error: a message goes to standard error and the exit st
 | Key | Type | Meaning |
 |---|---|---|
 | `dataset.path` | string | Local CSV to load at start-up. Must not be empty. Unknown keys are ignored. |
+| `pdf.font` | string | TrueType font file used for Text, IPA and Note characters outside WinAnsi in PDF export. Optional. Read when the export runs; an unreadable file is reported in the window. |
 
 # FILES
 

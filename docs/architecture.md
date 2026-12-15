@@ -34,3 +34,4 @@ Import is transactional: any row error rejects the whole file with row/field dia
 - `src/core/transcript.zig`: transcription model (segments with four tracks), snapshot undo/redo (bounded, same-cell typing merged), find, typing-code conversion through the dataset, project JSON v1 (`toJson`/`fromJson`, bounded sizes, dataset SHA-256), plain-text and CSV export. `Dataset` now carries the SHA-256 of its input bytes.
 - `src/app/files.zig`: atomic write (temp file in the same directory, flush, rename) and bounded read.
 - `src/ui/transcript_view.zig`: the Transcription tab; rows rebuilt from the model on structural changes, in-place model updates while typing; file dialogs, discard prompt.
+- `src/app/pdf_export.zig`: PDF export with pdf-zig (v0.14.0, pinned by hash): checks every cell is drawable first, lays out A4 pages, embeds the RE_iO font (and the optional `pdf.font`) as subsets. GPL app layer over the LGPL pdf-zig; see `NOTICE`.

@@ -62,9 +62,25 @@ pub fn build(b: *std.Build) void {
     core.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
     exe_mod.linkSystemLibrary("fontconfig", .{});
 
+    // PDF export (pdf-zig). Embeds the bundled RE_iO font; tests use the bundled font too.
+    const pdf_dep = b.dependency("pdf", .{ .target = target, .optimize = optimize });
+    const pdf_export_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/pdf_export.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "pdf", .module = pdf_dep.module("pdf") },
+            .{ .name = "reio_core", .module = core },
+        },
+    });
+    pdf_export_mod.addAnonymousImport("bundled-font", .{ .root_source_file = b.path("data/reio-script/REiO-Script.ttf") });
+    exe_mod.addImport("pdf_export", pdf_export_mod);
+    const pdf_export_tests = b.addTest(.{ .root_module = pdf_export_mod });
+
     const tests = b.addTest(.{ .root_module = core });
     const test_step = b.step("test", "Run headless core tests");
     test_step.dependOn(&b.addRunArtifact(tests).step);
     test_step.dependOn(&b.addRunArtifact(config_tests).step);
     test_step.dependOn(&b.addRunArtifact(files_tests).step);
+    test_step.dependOn(&b.addRunArtifact(pdf_export_tests).step);
 }
