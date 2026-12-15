@@ -42,6 +42,13 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "toml", .module = toml }},
     });
     exe_mod.addImport("config", config_mod);
+    const files_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/files.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    exe_mod.addImport("files", files_mod);
+    const files_tests = b.addTest(.{ .root_module = files_mod });
     const config_tests = b.addTest(.{ .root_module = config_mod });
 
     // Bundled script data (data/reio-script/PROVENANCE.md): the default dataset and font.
@@ -59,4 +66,5 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run headless core tests");
     test_step.dependOn(&b.addRunArtifact(tests).step);
     test_step.dependOn(&b.addRunArtifact(config_tests).step);
+    test_step.dependOn(&b.addRunArtifact(files_tests).step);
 }
