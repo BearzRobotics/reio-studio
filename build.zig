@@ -19,6 +19,13 @@ pub fn build(b: *std.Build) void {
         });
     }
 
+    // Documentation examples (verified by tests; docs quote these files).
+    inline for (.{ "dictionary-example", "transcript-example" }) |name| {
+        core.addAnonymousImport("doc-" ++ name, .{
+            .root_source_file = b.path("test/fixtures/synthetic/" ++ name ++ ".json"),
+        });
+    }
+
     // GUI: same GObject bindings as DKDE (docs/decisions/2026-12-14-gtk-bindings.md).
     const gobject = b.dependency("gobject", .{ .target = target, .optimize = optimize });
     const exe_mod = b.createModule(.{

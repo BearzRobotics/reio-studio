@@ -554,3 +554,10 @@ test "exports" {
     defer t_.allocator.free(csv);
     try t_.expectEqualStrings("text,ipa,reio,note\n\"say \"\"hi\"\", ok\",\"\",\"\u{F0000}\",\"\"\n\"\",\"x\",\"\",\"\"\n", csv);
 }
+
+test "documentation example parses (docs/manpages/reio-transcript.5.md)" {
+    var l = try fromJson(t_.allocator, @embedFile("doc-transcript-example"));
+    defer l.deinit();
+    try t_.expectEqual(@as(usize, 1), l.transcript.segments.items.len);
+    try t_.expectEqualStrings("Example (synthetic)", l.transcript.title);
+}

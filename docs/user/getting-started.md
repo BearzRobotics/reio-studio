@@ -29,3 +29,19 @@ An argument overrides the config file. If the file is rejected, the window names
 | "rejected (...): record N, field ..." | The CSV differs from the expected format | Fix or re-export that record; the header must match the studied upstream revision exactly |
 | Font notice | The cache copy could not be written (see the message on standard error) | Make `~/.cache/reio-studio/` writable, or install the font as in step 2 |
 | "Config ...: BadToml" / "WrongType" | Mistake in config.toml | Fix the line shown; the file is never rewritten |
+
+## Keyboard and navigation
+
+The program defines no shortcuts of its own. Standard GTK keys work: **Tab** and **Shift+Tab** move between controls, **Space** or **Enter** presses the focused button, **Ctrl+Page Down** and **Ctrl+Page Up** switch tabs (Ctrl+Page Down was checked; the rest is standard GTK behaviour and was not individually tested). Keyboard-only use of the whole program has not been tested, and screen-reader names are GTK's defaults. Undo and Redo are buttons only; there is no Ctrl+Z.
+
+## Expected result of the first run
+
+A window titled "RE_iO Studio" with four tabs: Explorer, Transcription, Atlas, Dictionary. The Explorer says "bundled RE_iO Script data (upstream v0.0.4): 2268 sounds, 566 marked attested by upstream …" and "Showing 2268 of 2268 sounds". If the font notice appears instead of glyphs, see `troubleshooting.md`.
+
+## Safe export and the private-use font requirement
+
+RE_iO glyphs are stored and exported as private-use characters (for example `U+E000`). Plain text and CSV exports contain those characters and look like empty boxes anywhere the RE_iO Script font is missing, but the characters are intact and display once the font is installed. A PDF embeds the font, so it displays everywhere. Exports are written atomically to a file you choose and never overwrite anything else.
+
+## Installing or selecting assets
+
+The font and glyph table are bundled (MIT). To use your own table, see step 3 above; to use the font in other programs, step 2. Do not assume you may redistribute files you did not create (`docs/data/asset-permissions.md`).

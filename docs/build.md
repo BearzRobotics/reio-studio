@@ -1,40 +1,51 @@
-# Build prerequisites (milestone 0 observations)
+# Build, test, install
 
-Nothing is built yet: the repository has no `build.zig`. This page records what was
-checked on the developer machine on 2026-12-14; it is not a support matrix.
+This page records what was observed on the developer machine (2026-12-14 and 2026-12-15). It is not a support matrix. Results of verification runs are in the log at the end; untested things are listed there as untested.
+
+## Toolchain and system libraries
 
 | Item | Observed | How checked |
 |---|---|---|
-| Zig | 0.17.1 at `~/.zvm/bin/zig` (on `PATH`) | `zig version` |
+| Zig | 0.17.1 (`~/.zvm/bin/zig`, on `PATH`); `build.zig.zon` requires at least 0.17.1 | `zig version` |
 | GTK4 | 4.22.4 | `pkg-config --modversion gtk4` |
 | GLib / Pango | 2.88.0 / 1.57.0 | `pkg-config --modversion` |
-| toml-zig | v0.4.0, hash `toml-0.4.0-dDatLG9BBAB97zJ1cEo-fK_yKQU_zLEaIXKvGGBcUvLD` | `zig fetch <release tarball>` |
+| fontconfig | system library, linked as `fontconfig` (registers the bundled font for the process) | `build.zig` |
+| OS | Linux 7.0 (x86_64), X11 session | `uname` |
 
-Dependencies in `build.zig.zon` (toml-zig and pdf-zig v0.14.0, hash `pdf-0.14.0-H1tZ4myiUwBEvKnDuGqZzZ5wj1qbM7qYC8V-iPOVMgnj`, same as DKDE; gobject). The toml-zig entry as pinned:
+Install the GTK4 and fontconfig development packages with your distribution's package manager so `pkg-config` finds `gtk4` and `fontconfig`. The package names differ per distribution and were not checked here.
 
-```zig
-.minimum_zig_version = "0.17.1",
-.dependencies = .{
-    .toml = .{
-        .url = "https://github.com/BearzRobotics/toml-zig/releases/download/v0.4.0/toml-0.4.0.tar.gz",
-        .hash = "toml-0.4.0-dDatLG9BBAB97zJ1cEo-fK_yKQU_zLEaIXKvGGBcUvLD",
-    },
-},
-```
+## Dependencies (Zig packages, pinned by hash in `build.zig.zon`)
 
-Offline builds: run `zig fetch` once, then build with the populated package cache.
-GTK bindings are undecided; see `docs/decisions/2026-12-14-gtk-bindings.md`.
+| Name | Version | Used for | Hash |
+|---|---|---|---|
+| toml | toml-zig v0.4.0 | `config.toml` | `toml-0.4.0-dDatLG9BBAB97zJ1cEo-fK_yKQU_zLEaIXKvGGBcUvLD` |
+| pdf | pdf-zig v0.14.0 | PDF export | `pdf-0.14.0-H1tZ4myiUwBEvKnDuGqZzZ5wj1qbM7qYC8V-iPOVMgnj` |
+| gobject | gobject 0.3.2 (GTK4 bindings; same package and hash as DKDE) | GUI | `gobject-0.3.2-Skun7LuIogBbEh-6WrLeEzMaRCnOMB3eOf__RaPYSMCZ` |
 
-## Current commands
+Licences and notices: `NOTICE`. The decisions are in `docs/decisions/`.
+
+## Build
 
 ```text
-zig build                      # builds zig-out/bin/reio-studio (first run downloads the gobject bindings; ~40 s compile)
-zig-out/bin/reio-studio --help # no display needed
-zig-out/bin/reio-studio FILE.csv # opens a window listing the sounds
-zig build test --summary all   # core tests (query, transcript, bundled dataset) + config + files tests, synthetic fixtures; passed 2026-12-14 with Zig 0.17.1
+zig build                       builds zig-out/bin/reio-studio (first run fetches the packages above;
+                                about 40 s to compile on the developer machine)
+zig build test --summary all    runs the headless tests (core, config, files, pdf_export)
+zig-out/bin/reio-studio --help  prints usage; needs no display
 ```
 
-The GUI is an empty window. The `gobject` GTK4 bindings (same package and hash as DKDE) are a dependency; toml-zig v0.4.0 (hash above) reads the config file. The window was started under X11 (`DISPLAY=:0`) and ran until killed after 5 s; it was not inspected visually, and Wayland, theme switching and keyboard navigation are untested.
+The tests use synthetic fixtures (`test/fixtures/synthetic/`) and the bundled data in `data/reio-script/`. They need no display and no network once packages are fetched.
+
+## Offline builds
+
+Fetched packages are stored in the local package directory (`zig-pkg/` in the repository, ignored by git) and in Zig's global cache. A build with those populated does not need the network. This was observed (rebuilds after the first fetch ran without fetching) but a build with networking disabled was not tested.
+
+## Installation and packaging
+
+Not implemented yet. `zig build` installs only the executable into `zig-out/bin/` (or `--prefix PATH`). No desktop entry, icon, manual-page installation, or distribution package exists. Until then run the binary in place; the program needs no root and writes only under the XDG directories listed in `reio-studio(1)`.
+
+## Verification log (dated observations)
+
+2026-12-14: the first (empty) window was started under X11 and ran until killed after 5 s; it was not inspected. Later entries supersede it. Test counts: `zig build test` passed on 2026-12-15 with Zig 0.17.1 (45 core tests plus config, files and pdf_export tests).
 
 The window with `test/fixtures/synthetic/valid.csv`, given both as an operand and via `config.toml` in a temporary `XDG_CONFIG_HOME`, was started under X11 and checked in a screenshot on 2026-12-15: summary line and four rows shown. The invalid fixture and a missing file were started but not inspected visually.
 
@@ -49,3 +60,5 @@ With the real upstream CSV (a copy outside this repository) the window was start
 2026-12-15, Dictionary (SPECS 7.4): core tests cover add/duplicate refusal/update/remove, validation, search, JSON round trip, malformed files (entry number reported), import preview classification, keep-both/replace policies, read-only imported entries and an out-of-memory failure with no leak (42/42 tests pass). In the GUI (X11, xdotool, window-only screenshots, temporary `XDG_DATA_HOME`): a bad pronunciation line was refused with a message and nothing saved; a valid entry was added and appeared in the stored JSON; Import showed the preview (2 new, 1 identical, 1 repeat in file) and "Add new only" added 2 entries marked `[imported]` and left the existing one unchanged; an imported entry showed read-only with Save/Delete disabled. NOT verified in the GUI: Keep both and Replace choices (core tests only), Export through the dialog, Delete, Copy to new, the protected-store path (unreadable/invalid store), reopening the program to reload the store (the load path is the same `fromJson` the tests cover), Wayland, keyboard-only use.
 
 2026-12-15, Sound atlas (SPECS 7.2): core tests (grid totals equal the dataset, per-cell lists equal the counts, voicing filter, bundled data totals 2,268; 45/45 tests pass). GUI (X11, window-only screenshots): the grid renders from the bundled dataset; pressing Stop/Dental listed its 14 sounds with glyphs drawn; selecting a sound filled the detail panel, which lists articulation text, diagram, examples, recordings and citations as "not available". NOT verified: the voicing drop-down in the GUI, keyboard-only use of the grid, screen readers, small window sizes (the grid area scrolls), Wayland. Not built: licensed diagrams, examples, recordings (no such material is bundled).
+
+2026-12-15, documentation audit against `ai/DOCUMENTATION.md`: rewrote `architecture.md` and the top of this page (both were stale); added `docs/data/` schema, review-workflow, mapping-limitations, migration and asset-permissions pages; added user glossary, theming, troubleshooting and index pages; rewrote `reio-studio(1)` to the template and added `reio-studio-config(5)` and `reio-studio(7)`; completed `reio-transcript(5)` and `reio-dictionary(5)`. Verified: help and version output and exit statuses (0 and 2) against the manpage; the config-file example command; a script confirmed that every repository path and manual-page cross-reference in the docs exists (remaining misses are paths in the upstream and DKDE repositories and the template's own placeholders); the two format examples are real fixtures parsed by the test suite (47/47 pass). Measured once: about 181 MB resident, 25 threads, 14 descriptors (debug build); a second launch exits 0 and the first window stays; SIGINT, SIGTERM and SIGHUP each terminate the process. NOT verified: Wayland, keyboard-only use, GTK_THEME and live theme switching, the 8 MiB read limit message, release-build resource use, offline build with networking disabled, links outside the repository.

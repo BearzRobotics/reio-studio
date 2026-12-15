@@ -579,3 +579,12 @@ test "no leaks on failed add" {
     try t_.expectError(error.OutOfMemory, d.add(.{ .headword = "a", .language = "t", .pronunciations = &.{.{ .text = "p" }}, .gloss = "g", .notes = "n", .source = "s" }));
     try t_.expectEqual(@as(usize, 0), d.entries.items.len);
 }
+
+test "documentation example parses (docs/manpages/reio-dictionary.5.md)" {
+    var diag: Diagnostic = .{};
+    var d = try fromJson(t_.allocator, @embedFile("doc-dictionary-example"), &diag);
+    defer d.deinit();
+    try t_.expectEqual(@as(usize, 1), d.entries.items.len);
+    try t_.expectEqual(@as(usize, 2), d.entries.items[0].pronunciations.len);
+    try t_.expectEqual(Origin.user, d.entries.items[0].origin);
+}

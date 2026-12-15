@@ -18,3 +18,7 @@ Open the **Dictionary** tab. The list is on the left, the entry form on the righ
 - Imported entries are marked `[imported]` and are read-only. **Copy to new** copies the form so you can change the headword or language and save it as your own.
 - If the store file is unreadable or invalid, the program says so and does not overwrite it. Use **Export…** to keep your changes.
 - Pronunciation lines in the `reio` system show with the RE_iO Script font.
+
+## Keyboard and expected results
+
+Tab moves between single-line fields. In the pronunciations and notes boxes, which are GTK text views, Tab types a tab character by default; press Ctrl+Tab to move focus out (standard GTK behaviour, not tested here). Expected results: after **Save entry** the status line says "Saved." and the entry appears in the list; a refused save says why and changes nothing. **Delete entry** removes the entry from the store immediately and cannot be undone; use **Export…** first if unsure. Backups and recovery: `reio-dictionary(5)`, `troubleshooting.md`.

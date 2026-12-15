@@ -1,0 +1,9 @@
+{
+  "format": "reio-studio-transcript",
+  "version": 1,
+  "title": "Example (synthetic)",
+  "dataset": { "source": "synthetic fixture", "sha256": "" },
+  "segments": [
+    { "text": "sample line", "ipa": "sampəl", "reio": "", "note": "made up for documentation" }
+  ]
+}

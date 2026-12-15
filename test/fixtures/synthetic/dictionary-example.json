@@ -1,0 +1,18 @@
+{
+  "format": "reio-studio-dictionary",
+  "version": 1,
+  "entries": [
+    {
+      "origin": "user",
+      "headword": "sample-word",
+      "language": "Example language (synthetic)",
+      "pronunciations": [
+        { "system": "ipa", "text": "sampəl" },
+        { "system": "other", "text": "SAM-pul" }
+      ],
+      "gloss": "a made-up entry for documentation",
+      "notes": "Not real linguistic data.",
+      "source": "docs example"
+    }
+  ]
+}

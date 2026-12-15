@@ -21,3 +21,9 @@ Purpose: find a sound by its properties, see how it differs from another, and co
 ## Glossary
 
 glyph (symbol) · pronunciation · articulation (how a sound is made) · place (where in the mouth) · manner (how the air is shaped) · voicing (whether the vocal cords vibrate) · transcription (writing sounds down) · attested (marked as found in speech).
+
+## Keyboard and expected results
+
+Tab to the search box and type; the list narrows as you type. Use the arrow keys in the list to move the selection (standard GTK list behaviour; keyboard use of the Explorer was not tested). Pressing **Pin for comparison** then selecting another sound changes the line under the description to "differs in …" or reports no differences. Common mistakes: expecting an IPA search (none exists); reading "Not attested" as "impossible".
+
+See also `glossary.md`, `docs/data/mapping-limitations.md`.
