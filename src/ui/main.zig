@@ -10,6 +10,7 @@ const reio = @import("reio_core");
 const config = @import("config");
 const ui = struct {
     const Browser = @import("browser.zig").Browser;
+    const TranscriptView = @import("transcript_view.zig").TranscriptView;
 };
 
 const version = "0.0.0";
@@ -41,6 +42,9 @@ var state: State = .{};
 var browser: ui.Browser = undefined;
 var browser_arena: std.mem.Allocator = undefined;
 var browser_gpa: std.mem.Allocator = undefined;
+var browser_io: std.Io = undefined;
+var tview: ui.TranscriptView = undefined;
+var tview_built = false;
 
 fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     const window = gtk.ApplicationWindow.new(app);
@@ -51,7 +55,13 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     if (state.dataset) |*ds| {
         browser = .{ .gpa = browser_gpa, .ds = ds, .source = state.source };
         if (browser.build(browser_arena, win.as(gtk.Widget))) |root| {
-            win.setChild(root.as(gtk.Widget));
+            tview = .{ .gpa = browser_gpa, .io = browser_io, .browser = &browser, .window = win, .t = undefined };
+            tview_built = true;
+            const tbox = tview.build();
+            const notebook = gtk.Notebook.new();
+            _ = notebook.appendPage(root.as(gtk.Widget), gtk.Label.new("Explorer").as(gtk.Widget));
+            _ = notebook.appendPage(tbox.as(gtk.Widget), gtk.Label.new("Transcription").as(gtk.Widget));
+            win.setChild(notebook.as(gtk.Widget));
         } else |e| {
             std.debug.print("reio-studio: cannot build the view: {t}\n", .{e});
             std.process.exit(1);
@@ -162,6 +172,7 @@ pub fn main(init: std.process.Init) !void {
     }
     browser_arena = init.arena.allocator();
     browser_gpa = init.gpa;
+    browser_io = init.io;
     registerBundledFont(init);
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);
@@ -173,6 +184,7 @@ pub fn main(init: std.process.Init) !void {
     const app = gtk.Application.new("org.reio.studio", .{});
     defer app.as(gobject.Object).unref();
     _ = gio.Application.signals.activate.connect(app, ?*anyopaque, &activate, null, .{});
+    defer if (tview_built) tview.deinit();
     var args = [_]?[*:0]const u8{ argv[0], null };
     const status = gio.Application.run(app.as(gio.Application), 1, @ptrCast(&args));
     if (status != 0) std.process.exit(@intCast(status));

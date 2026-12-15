@@ -31,3 +31,6 @@ Import is transactional: any row error rejects the whole file with row/field dia
 - Not yet: file I/O, provenance record, indexes, CLI, GUI, config .
 
 - Bundled data (`data/reio-script/`, MIT): the CSV is embedded in the executable and the core test build; the font is embedded, written to the user cache at start-up and registered with fontconfig for the process.
+- `src/core/transcript.zig`: transcription model (segments with four tracks), snapshot undo/redo (bounded, same-cell typing merged), find, typing-code conversion through the dataset, project JSON v1 (`toJson`/`fromJson`, bounded sizes, dataset SHA-256), plain-text and CSV export. `Dataset` now carries the SHA-256 of its input bytes.
+- `src/app/files.zig`: atomic write (temp file in the same directory, flush, rename) and bounded read.
+- `src/ui/transcript_view.zig`: the Transcription tab; rows rebuilt from the model on structural changes, in-place model updates while typing; file dialogs, discard prompt.

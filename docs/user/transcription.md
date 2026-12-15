@@ -1,0 +1,24 @@
+# Transcription workspace
+
+Purpose: write one passage as parallel tracks, aligned segment by segment: your ordinary **Text**, your **IPA**, the **RE_iO** glyphs, and a **Note**. The program does not convert between tracks; every track is what you type.
+
+Open the **Transcription** tab. Each numbered row is one segment.
+
+## Steps
+
+1. **Add segment** inserts an empty row after the current one (the row whose cell you last clicked).
+2. Type in any cell. Consecutive typing in one cell is one undo step.
+3. To put glyphs in the RE_iO cell:
+   - select a sound in the **Explorer** tab, return, and press **Insert selected sound** (inserts at the cursor of the current RE_iO cell), or
+   - type typing codes (for example `a111 b111`) in the codes box and press **Insert codes**. Codes are looked up in the loaded dataset. Anything that is not a typing code in it stays as typed, and the status line lists it.
+4. **Find next** selects the next cell, in any track, containing the text (ASCII case ignored); it wraps to the start.
+5. **Undo** / **Redo** step back and forward (up to 200 steps). **Delete segment** is undoable too.
+6. **Save**, **Save As…**, **Open…**, **New**. The window title shows `*` when there are unsaved changes. **New**, **Open…** and closing the window ask before discarding unsaved changes; choose Cancel, then Save, to keep them.
+7. **Export text…** and **Export CSV…** write plain text or CSV (see `reio-transcript(5)`).
+
+## Good to know
+
+- Saves are atomic: a failed save leaves the old file as it was, and your open work stays open.
+- Files store glyphs as private-use characters. Other programs show them only if the RE_iO Script font is installed.
+- If you open a project made with a different dataset revision, a warning says so.
+- Not yet: keyboard shortcuts for undo/redo and the buttons (use the buttons; text fields have GTK's own Ctrl+Z for the text you are typing), side-by-side alignment of tokens within a cell, drag-to-reorder, splitting or merging segments, PDF export.

@@ -10,7 +10,11 @@ reio-studio - explore, compare and transcribe sounds of the RE_iO script (pre-al
 
 # DESCRIPTION
 
-Starts the graphical program: the sound explorer (SPECS 7.1, partial). With a dataset loaded it shows:
+Starts the graphical program. It has two tabs: **Explorer** (SPECS 7.1, partial) and **Transcription** (SPECS 7.3, partial; see `docs/user/transcription.md` and `reio-transcript(5)`).
+
+## Explorer
+
+The sound explorer. With a dataset loaded it shows:
 
 - a summary line and two reminders: the attested flags are upstream's assertion, and the voicing labels are upstream's unconfirmed inference. No IPA mappings exist;
 - a search box and four drop-down filters (place, manner, voicing, attested), combined with AND;
@@ -70,9 +74,11 @@ Any other argument is an error: a message goes to standard error and the exit st
 
 # LIMITATIONS
 
-No dataset selection from the GUI, atlas, transcription, dictionary, audio, CLI subcommands or project files exist yet. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults, and keyboard-only use is untested. The whole list is built in memory at start-up. Only `dataset.path` is configurable. See `ai/SPECS.md` for the plan.
+No dataset selection from the GUI, atlas, dictionary, audio, CLI subcommands or project files exist yet. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults, and keyboard-only use is untested. The whole list is built in memory at start-up. Only `dataset.path` is configurable. See `ai/SPECS.md` for the plan.
 
 # SEE ALSO
+
+`reio-transcript(5)`,
 
 `docs/architecture.md`, `docs/build.md`
 
