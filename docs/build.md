@@ -28,7 +28,9 @@ GTK bindings are undecided; see `docs/decisions/2026-12-14-gtk-bindings.md`.
 ## Current commands
 
 ```text
+zig build                      # builds zig-out/bin/reio-studio (first run downloads the gobject bindings; ~40 s compile)
+zig-out/bin/reio-studio --help # no display needed
 zig build test --summary all   # 11 headless tests, synthetic fixtures; passed 2026-12-14 with Zig 0.17.1
 ```
 
-No GUI, CLI, GTK or toml-zig code is built yet.
+The GUI is an empty window. The `gobject` GTK4 bindings (same package and hash as DKDE) are a dependency; toml-zig is not wired in yet. The window was started under X11 (`DISPLAY=:0`) and ran until killed after 5 s; it was not inspected visually, and Wayland, theme switching and keyboard navigation are untested.
