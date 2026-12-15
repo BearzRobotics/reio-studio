@@ -33,6 +33,8 @@ Import is transactional: any row error rejects the whole file with row/field dia
 - Bundled data (`data/reio-script/`, MIT): the CSV is embedded in the executable and the core test build; the font is embedded, written to the user cache at start-up and registered with fontconfig for the process.
 - `src/core/transcript.zig`: transcription model (segments with four tracks), snapshot undo/redo (bounded, same-cell typing merged), find, typing-code conversion through the dataset, project JSON v1 (`toJson`/`fromJson`, bounded sizes, dataset SHA-256), plain-text and CSV export. `Dataset` now carries the SHA-256 of its input bytes.
 - `src/app/files.zig`: atomic write (temp file in the same directory, flush, rename) and bounded read.
+- `src/core/atlas.zig`: property grid (manner by place family) counted from dataset fields only, plus per-cell sound lists; never uses chart geometry.
+- `src/ui/atlas_view.zig`: the Atlas tab (grid, text list as the accessible alternative, detail panel listing missing material explicitly).
 - `src/core/dictionary.zig`: dictionary model (entries with several pronunciations, origin `user`/`imported`), search, JSON v1 (`toJson`/`fromJson`, bounded, names the bad entry), import preview (`planImport`) and `applyImport` with explicit policies; duplicates (same headword and language) are never merged or overwritten except by an explicit `replace`.
 - `src/ui/dictionary_view.zig`: the Dictionary tab; atomic store under the XDG data dir written after every change (never overwrites an unreadable store); import preview dialog.
 - `src/ui/transcript_view.zig`: the Transcription tab; rows rebuilt from the model on structural changes, in-place model updates while typing; file dialogs, discard prompt.

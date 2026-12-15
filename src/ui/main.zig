@@ -11,6 +11,7 @@ const config = @import("config");
 const ui = struct {
     const Browser = @import("browser.zig").Browser;
     const TranscriptView = @import("transcript_view.zig").TranscriptView;
+    const AtlasView = @import("atlas_view.zig").AtlasView;
     const DictionaryView = @import("dictionary_view.zig").DictionaryView;
 };
 
@@ -48,6 +49,8 @@ var tview: ui.TranscriptView = undefined;
 var tview_built = false;
 var dview: ui.DictionaryView = undefined;
 var dview_built = false;
+var aview: ui.AtlasView = undefined;
+var aview_built = false;
 var dictionary_path: ?[]const u8 = null;
 var pdf_font_path: ?[]const u8 = null;
 
@@ -66,6 +69,11 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
             const notebook = gtk.Notebook.new();
             _ = notebook.appendPage(root.as(gtk.Widget), gtk.Label.new("Explorer").as(gtk.Widget));
             _ = notebook.appendPage(tbox.as(gtk.Widget), gtk.Label.new("Transcription").as(gtk.Widget));
+            aview = .{ .gpa = browser_gpa, .browser = &browser };
+            if (aview.build()) |abox| {
+                aview_built = true;
+                _ = notebook.appendPage(abox.as(gtk.Widget), gtk.Label.new("Atlas").as(gtk.Widget));
+            } else |e| std.debug.print("reio-studio: cannot build the atlas: {t}\n", .{e});
             dview = .{ .gpa = browser_gpa, .io = browser_io, .window = win, .store_path = dictionary_path };
             dview_built = true;
             const dbox = dview.build();
@@ -204,6 +212,7 @@ pub fn main(init: std.process.Init) !void {
     _ = gio.Application.signals.activate.connect(app, ?*anyopaque, &activate, null, .{});
     defer if (tview_built) tview.deinit();
     defer if (dview_built) dview.deinit();
+    defer if (aview_built) aview.deinit();
     var args = [_]?[*:0]const u8{ argv[0], null };
     const status = gio.Application.run(app.as(gio.Application), 1, @ptrCast(&args));
     if (status != 0) std.process.exit(@intCast(status));
