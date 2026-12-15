@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later WITH Simple-Library-Usage-exception
 //! Minimal RFC 4180 reader over an in-memory UTF-8 buffer.
 //! Fields are copied into the caller's allocator (use an arena); nothing borrows `input`.
 

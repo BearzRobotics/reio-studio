@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later WITH Simple-Library-Usage-exception
 //! Importer/validator for the upstream-shaped glyph CSV (17 columns; see
 //! docs/data/upstream-reio-script.md). Transactional: any error rejects the whole input.
 //!
