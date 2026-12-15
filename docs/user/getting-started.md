@@ -1,6 +1,6 @@
 # Getting started (pre-alpha)
 
-RE_iO Studio bundles the RE_iO Script glyph table and font (MIT-licensed, upstream commit 280cdc2; see `data/reio-script/PROVENANCE.md`), so it works with no setup:
+RE_iO Studio bundles the RE_iO Script glyph table and font (MIT-licensed, upstream v0.0.4; see `data/reio-script/PROVENANCE.md`), so it works with no setup:
 
     reio-studio
 

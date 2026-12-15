@@ -177,7 +177,7 @@ pub fn main(init: std.process.Init) !void {
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);
     } else if (state.problem.len == 0) {
-        loadBytes(init, @embedFile("bundled-csv"), "bundled RE_iO Script data (upstream commit 280cdc2, v0.0.3)");
+        loadBytes(init, @embedFile("bundled-csv"), "bundled RE_iO Script data (upstream v0.0.4)");
     }
     defer if (state.dataset) |*d| d.deinit();
 

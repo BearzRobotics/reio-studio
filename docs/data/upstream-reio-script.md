@@ -6,11 +6,11 @@ Provenance record (SPECS section 3). Inspected 2026-12-14 by reading from GitHub
 |---|---|
 | Source | https://github.com/BearzRobotics/reio-script |
 | Commit inspected | `280cdc28365512a611ba438993318b6674517efd` (main, 2026-11-20) |
-| Version | README and CHANGELOG say 0.0.3; the `VERSION` file says `0.0.1`. **Unresolved discrepancy.** |
+| Version | At the commit inspected, README and CHANGELOG said 0.0.3 and `VERSION` said `0.0.1`. Fixed upstream in `eee03f6` (0.0.4); all now agree. |
 | Permissions | `LICENSE`: "All Rights Reserved... No licence is granted." Do not bundle or redistribute. Request permission from the designer. |
 | Review status | Unreviewed draft per upstream README |
 | CSV | `data/REiO-Script-glyphs.csv`, sha256 `65abadabf719e237446d7f86965fef0036fc129e26b4326a60fbe60b42c3fe99` |
-| Fonts | `font/REiO-Script.ttf` sha256 `4b465cd30a080ae35ddac4b3b8f40de2e1ed2af601613c71e6a129d96b1b5be2`; `font/REiO-Script-Attested.ttf` sha256 `6ead25c60c8c819adf1f993e823813a25df49977a8c722aa4f303e4aec37c223` |
+| Fonts | `font/REiO-Script.ttf` sha256 at 280cdc2 `4b465cd3…5be2` (now `373b15c0189b38139fbf462c36b6c1df8ac08afb9bd81465bb3a668f00a285df` at 0.0.4); `font/REiO-Script-Attested.ttf` at 280cdc2 `6ead25c6…c223` (now `c2c442dc2629fd127d04bed50e7ea8a4ab42b642d579d11ff75448d4262b25a0`) |
 
 ## Observed CSV structure (this commit only)
 
@@ -43,4 +43,4 @@ The core importer (`src/core/dataset.zig`) parsed the upstream CSV at the commit
 
 ## Update 2026-12-15: bundled copy
 
-The owner stated that the script's designer gave permission to publish the script as open source under MIT. The CSV and both fonts at the commit above are now bundled byte for byte in `data/reio-script/` with an MIT `LICENSE` and `PROVENANCE.md`. The "Permissions" row above is historical: upstream's `LICENSE` was changed to MIT in commit `0381fd9` the same day (licence and docs only; the CSV and fonts are unchanged). The fonts' embedded copyright string still says "All rights reserved".
+The owner stated that the script's designer gave permission to publish the script as open source under MIT. The CSV and both fonts at the commit above are now bundled byte for byte in `data/reio-script/` with an MIT `LICENSE` and `PROVENANCE.md`. The "Permissions" row above is historical: upstream's `LICENSE` was changed to MIT in commit `0381fd9` the same day (licence and docs only; the CSV and fonts are unchanged). The fonts were rebuilt in upstream `eee03f6` (0.0.4) so the embedded copyright string says MIT; the bundled fonts are that version.

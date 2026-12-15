@@ -36,7 +36,7 @@ If a dataset you named could not be loaded, the window says "No dataset loaded" 
 : Print `reio-studio VERSION` to standard output and exit with status 0. Needs no display.
 
 DATASET.csv
-: Optional local file in the upstream 17-column glyph-table format (see `docs/data/upstream-reio-script.md`). Overrides `dataset.path` from the configuration file. With neither, the bundled RE_iO Script data (upstream commit 280cdc2, MIT, see `data/reio-script/PROVENANCE.md`) is used. At most one operand. Read once, at most 16 MiB and 100,000 rows; UTF-8 required. Any invalid row rejects the whole file, and the window shows the record number, field and reason. Nothing is written or downloaded.
+: Optional local file in the upstream 17-column glyph-table format (see `docs/data/upstream-reio-script.md`). Overrides `dataset.path` from the configuration file. With neither, the bundled RE_iO Script data (upstream v0.0.4, MIT, see `data/reio-script/PROVENANCE.md`) is used. At most one operand. Read once, at most 16 MiB and 100,000 rows; UTF-8 required. Any invalid row rejects the whole file, and the window shows the record number, field and reason. Nothing is written or downloaded.
 
 Any other argument is an error: a message goes to standard error and the exit status is 2. Arguments are checked before GTK starts. Options are not combinable and take no values.
 
