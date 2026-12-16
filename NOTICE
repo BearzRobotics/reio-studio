@@ -38,3 +38,6 @@ Source code offer: the corresponding source of every bundled MSYS2 package is pu
 https://repo.msys2.org/mingw/sources/ (file name: the package name and version from the lock file,
 ending in .src.tar.zst). The maintainer will also supply it on request. The source of RE_iO Studio is
 the repository this download was built from.
+
+The program icon (data/icons/) is drawn from one glyph of the RE_iO Script font and is therefore
+MIT-licensed like the font (data/reio-script/LICENSE).

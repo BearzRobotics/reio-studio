@@ -104,6 +104,9 @@ On Windows `APPDATA` and `LOCALAPPDATA` (fallback `USERPROFILE`) replace the XDG
 `~/.local/share/reio-studio/recordings/` and `.../clips/` (Windows: `%LOCALAPPDATA%\reio-studio\recordings\` and `\clips\`)
 : Your recordings and the clips you added, each folder with WAV files and a `library.json` manifest (`reio-clips(5)`). Created when the program starts. Recordings are written only when you stop recording; nothing is ever deleted except by you. Folders can be moved with `audio.recordings_dir` and `audio.clips_dir`.
 
+`PREFIX/share/reio-studio/help/`, `PREFIX/share/doc/reio-studio/`, `PREFIX/share/applications/`, `PREFIX/share/icons/hicolor/`
+: Installed with `zig build --prefix PREFIX` (see `docs/build.md`): these manuals as Markdown, the documentation tree, the desktop entry and the icon. Read-only; the program does not read them at run time.
+
 Files you choose (transcript projects, exports, imports, datasets) are accessed only through your actions. Permissions of new files follow your umask.
 
 # CONFIGURATION

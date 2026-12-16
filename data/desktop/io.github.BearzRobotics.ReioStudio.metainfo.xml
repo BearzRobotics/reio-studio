@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.BearzRobotics.ReioStudio</id>
+  <name>RE_iO Studio</name>
+  <developer id="com.github.bearzrobotics">
+    <name>BearzRobotics</name>
+  </developer>
+  <summary>Explore, compare and transcribe the sounds of the RE_iO script</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <description>
+    <p>RE_iO Studio looks up the sounds of the RE_iO script by place, manner and voicing, compares them, and keeps transcripts and a word list. Its Characters tab is a character map for the RE_iO Script font: search the glyphs, copy one, paste it anywhere.</p>
+    <p>It works offline. No data in it has been reviewed by the script's designer, and it says so wherever that matters.</p>
+  </description>
+  <launchable type="desktop-id">io.github.BearzRobotics.ReioStudio.desktop</launchable>
+  <url type="homepage">https://github.com/BearzRobotics/reio-studio</url>
+  <url type="bugtracker">https://github.com/BearzRobotics/reio-studio/issues</url>
+  <provides>
+    <binary>reio-studio</binary>
+    <binary>reio-cli</binary>
+  </provides>
+  <categories>
+    <category>Education</category>
+    <category>Languages</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.0.2" date="2026-12-15"/>
+  </releases>
+</component>

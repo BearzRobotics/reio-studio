@@ -34,11 +34,15 @@ Needs Zig 0.17.1 and, for the GUI, the GTK 4 development files. Zig fetches the 
     zig build            # reio-studio and reio-cli into zig-out/bin/
     zig build test       # headless tests
 
-Exact toolchain, offline builds, the Windows cross-build and releases: `docs/build.md`.
+To install (menu entry, icon, documentation and manuals; no root needed for your home directory):
+
+    zig build -Doptimize=ReleaseSafe --prefix ~/.local
+
+Manual pages are installed as Markdown by default; real roff man pages (`-Dman-roff=true`) and `dkman` placement (`-Dman-markdown=true`) are options. Exact toolchain, offline builds, installation layout, the Windows cross-build and releases: `docs/build.md`.
 
 ## Documentation
 
-Everything is plain text under `docs/` and readable offline: `docs/user/` (start with `getting-started.md`), `docs/manpages/` (command, configuration and file-format references), `docs/data/` (dataset schema, provenance, limits), `docs/architecture.md`, `docs/decisions/`, `docs/build.md`, `docs/windows.md`. The project rules are in `ai/` (`SPECS.md`, `DOCUMENTATION.md`).
+Everything is plain text under `docs/` and readable offline: `docs/user/` (start with `getting-started.md`), `docs/manpages/` (command, configuration and file-format references), `docs/data/` (dataset schema, provenance, limits), `docs/architecture.md`, `docs/decisions/`, `docs/build.md`, `docs/windows.md`, `docs/translating.md`. The project rules are in `ai/` (`SPECS.md`, `DOCUMENTATION.md`).
 
 ## License
 

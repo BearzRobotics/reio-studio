@@ -9,6 +9,8 @@ const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const config = @import("config");
 const paths = @import("paths");
+pub const i18n = @import("i18n");
+const tr = i18n.tr;
 const builtin = @import("builtin");
 const ui = struct {
     const Browser = @import("browser.zig").Browser;
@@ -76,6 +78,8 @@ var pdf_font_path: ?[]const u8 = null;
 var font_copy_path: ?[:0]const u8 = null;
 
 fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
+    // The installed icon (share/icons/hicolor); nothing is shown if it is not installed.
+    gtk.Window.setDefaultIconName("reio-studio");
     const window = gtk.ApplicationWindow.new(app);
     const win = window.as(gtk.Window);
     win.setTitle("RE_iO Studio");
@@ -284,6 +288,7 @@ pub fn main(init: std.process.Init) !void {
     if (init.environ_map.get("REIO_STUDIO_AUDIO")) |v| {
         if (std.mem.eql(u8, v, "null")) audio_settings.device = .null_device;
     }
+    i18n.init(init.io, init.arena.allocator(), init.environ_map);
     registerBundledFont(init);
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);
@@ -292,7 +297,7 @@ pub fn main(init: std.process.Init) !void {
     }
     defer if (state.dataset) |*d| d.deinit();
 
-    const app = gtk.Application.new("org.reio.studio", .{});
+    const app = gtk.Application.new("io.github.BearzRobotics.ReioStudio", .{});
     defer app.as(gobject.Object).unref();
     _ = gio.Application.signals.activate.connect(app, ?*anyopaque, &activate, null, .{});
     defer if (tview_built) tview.deinit();

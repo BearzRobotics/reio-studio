@@ -40,7 +40,11 @@ pub fn build(b: *std.Build) void {
     }
     const exe = b.addExecutable(.{ .name = "reio-studio", .root_module = exe_mod });
     // No console window behind the GUI on Windows (help and version attach to the caller's console).
-    if (target.result.os.tag == .windows) exe.subsystem = .windows;
+    if (target.result.os.tag == .windows) {
+        exe.subsystem = .windows;
+        // The program's icon in Explorer, the taskbar and the title bar.
+        exe.root_module.addWin32ResourceFile(.{ .file = b.path("data/icons/reio-studio.rc") });
+    }
     b.installArtifact(exe);
 
     const toml = b.dependency("toml", .{ .target = target, .optimize = optimize }).module("toml");
@@ -63,6 +67,14 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     exe_mod.addImport("paths", paths_mod);
+    // Translations (GNU .mo catalogs, modelled on DKDE): docs/translating.md.
+    const i18n_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/i18n.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    exe_mod.addImport("i18n", i18n_mod);
+    const i18n_tests = b.addTest(.{ .root_module = i18n_mod });
     const paths_tests = b.addTest(.{ .root_module = paths_mod });
     const files_tests = b.addTest(.{ .root_module = files_mod });
     const config_tests = b.addTest(.{ .root_module = config_mod });
@@ -97,6 +109,10 @@ pub fn build(b: *std.Build) void {
     }
     const cli_exe = b.addExecutable(.{ .name = "reio-cli", .root_module = cli_mod });
     b.installArtifact(cli_exe);
+    // Files installed beside the programs (Linux and other Unix; the Windows zip is assembled by
+    // tools/windows/package.py). docs/build.md, "Installation".
+    if (target.result.os.tag != .windows) installSupportFiles(b);
+
     // `zig build cli` builds only the command-line tool: no GTK needed (useful for other targets).
     const cli_step = b.step("cli", "Build only reio-cli (no GTK)");
     cli_step.dependOn(&b.addInstallArtifact(cli_exe, .{}).step);
@@ -149,7 +165,54 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(files_tests).step);
     test_step.dependOn(&b.addRunArtifact(cli_tests).step);
     test_step.dependOn(&b.addRunArtifact(paths_tests).step);
+    test_step.dependOn(&b.addRunArtifact(i18n_tests).step);
     test_step.dependOn(&b.addRunArtifact(pdf_export_tests).step);
     test_step.dependOn(&b.addRunArtifact(audio_tests).step);
     test_step.dependOn(&b.addRunArtifact(recordings_tests).step);
+}
+
+const app_id = "io.github.BearzRobotics.ReioStudio";
+
+/// The manual sources in docs/manpages, as (name, section).
+const manual_pages = [_]struct { []const u8, u8 }{
+    .{ "reio-studio", 1 },
+    .{ "reio-cli", 1 },
+    .{ "reio-studio-config", 5 },
+    .{ "reio-clips", 5 },
+    .{ "reio-dictionary", 5 },
+    .{ "reio-transcript", 5 },
+    .{ "reio-studio", 7 },
+};
+
+/// Manual pages are installed in three forms (docs/build.md, "Installation"):
+///  - always: the Markdown sources under `share/reio-studio/help/` (as DKDE does) and inside the
+///    documentation tree; plain man(1) never sees them, so no distribution is affected;
+///  - `-Dman-markdown=true`: also `share/man/manN/NAME.N.md`, where DKDE's `dkman` finds them (a
+///    FenrirOS package turns this on; man-db prints warnings about .md files in its directories);
+///  - `-Dman-roff=true`: also real roff man(7) pages in `share/man/manN/`, converted by
+///    tools/man/md2man.py (needs python3 only for this option).
+fn installSupportFiles(b: *std.Build) void {
+    b.installFile("data/desktop/" ++ app_id ++ ".desktop", "share/applications/" ++ app_id ++ ".desktop");
+    b.installFile("data/desktop/" ++ app_id ++ ".metainfo.xml", "share/metainfo/" ++ app_id ++ ".metainfo.xml");
+    b.installDirectory(.{ .source_dir = b.path("data/icons/hicolor"), .install_dir = .prefix, .install_subdir = "share/icons/hicolor" });
+    // Offline help: the whole documentation tree.
+    b.installDirectory(.{ .source_dir = b.path("docs"), .install_dir = .prefix, .install_subdir = "share/doc/reio-studio" });
+
+    const markdown = b.option(bool, "man-markdown", "Also install the Markdown manual pages into share/man/manN/ for dkman (default: off)") orelse false;
+    const roff = b.option(bool, "man-roff", "Also install the manual pages as roff man(7) files (needs python3 to convert them; default: off)") orelse false;
+    inline for (manual_pages) |page| {
+        const name = page[0];
+        const section = std.fmt.comptimePrint("{d}", .{page[1]});
+        const file = name ++ "." ++ section;
+        b.installFile("docs/manpages/" ++ file ++ ".md", "share/reio-studio/help/" ++ file ++ ".md");
+        if (markdown) b.installFile("docs/manpages/" ++ file ++ ".md", "share/man/man" ++ section ++ "/" ++ file ++ ".md");
+        if (roff) {
+            const run = b.addSystemCommand(&.{ "python3", "-I" });
+            run.addFileArg(b.path("tools/man/md2man.py"));
+            run.addFileArg(b.path("docs/manpages/" ++ file ++ ".md"));
+            const out = run.addOutputFileArg(file);
+            run.addArg(@import("build.zig.zon").version);
+            b.getInstallStep().dependOn(&b.addInstallFileWithDir(out, .prefix, "share/man/man" ++ section ++ "/" ++ file).step);
+        }
+    }
 }

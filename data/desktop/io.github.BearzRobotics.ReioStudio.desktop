@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=RE_iO Studio
+GenericName=RE_iO script character map
+Comment=Explore, compare and transcribe the sounds of the RE_iO script; copy its glyphs
+Exec=reio-studio
+Icon=reio-studio
+Terminal=false
+StartupNotify=true
+Categories=Education;Languages;GTK;
+Keywords=RE_iO;script;glyph;character map;charmap;phonetics;IPA;transcription;
+StartupWMClass=reio-studio
