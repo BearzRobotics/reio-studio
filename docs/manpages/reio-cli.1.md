@@ -234,4 +234,4 @@ No public repository or issue tracker is configured yet; see `reio-studio(1)`.
 
 # VERSION
 
-This manual describes reio-cli 0.0.0 as of 2026-12-15.
+This manual describes reio-cli 0.0.1 as of 2026-12-15.

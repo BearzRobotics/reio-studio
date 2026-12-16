@@ -15,11 +15,12 @@ const ui = struct {
     const TranscriptView = @import("transcript_view.zig").TranscriptView;
     const PracticeView = @import("practice_view.zig").PracticeView;
     const AtlasView = @import("atlas_view.zig").AtlasView;
+    const CharmapView = @import("charmap_view.zig").CharmapView;
     const DictionaryView = @import("dictionary_view.zig").DictionaryView;
     const AudioView = @import("audio_view.zig").AudioView;
 };
 
-const version = "0.0.0";
+const version = "0.0.1";
 
 const help_text =
     \\Usage: reio-studio [-h | --help] [-V | --version] [DATASET.csv]
@@ -56,6 +57,8 @@ var dview: ui.DictionaryView = undefined;
 var dview_built = false;
 var aview: ui.AtlasView = undefined;
 var aview_built = false;
+var cview: ui.CharmapView = undefined;
+var cview_built = false;
 var pview: ui.PracticeView = undefined;
 var pview_built = false;
 var audio_view: ui.AudioView = undefined;
@@ -90,6 +93,10 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
                 aview_built = true;
                 _ = notebook.appendPage(abox.as(gtk.Widget), gtk.Label.new("Atlas").as(gtk.Widget));
             } else |e| std.debug.print("reio-studio: cannot build the atlas: {t}\n", .{e});
+            cview = .{ .gpa = browser_gpa, .browser = &browser };
+            const cbox = cview.build();
+            cview_built = true;
+            _ = notebook.appendPage(cbox.as(gtk.Widget), gtk.Label.new("Characters").as(gtk.Widget));
             pview = .{ .gpa = browser_gpa, .io = browser_io, .browser = &browser };
             const pbox = pview.build();
             pview_built = true;
@@ -171,30 +178,48 @@ fn loadDataset(init: std.process.Init, path: []const u8) void {
 
 const font_file = "REiO-Script.ttf";
 
-const native = if (builtin.os.tag == .windows) struct {
-    extern "gdi32" fn AddFontResourceExW(name: [*:0]const u16, flags: u32, reserved: ?*anyopaque) callconv(.winapi) c_int;
-    const FR_PRIVATE: u32 = 0x10;
-    /// Process-private registration with GDI. NOT verified on a real Windows machine: whether
-    /// GTK's Pango backend on Windows lists the font afterwards is unconfirmed (docs/windows.md).
-    fn registerFont(gpa: std.mem.Allocator, path: []const u8) bool {
-        const w = std.unicode.utf8ToUtf16LeAllocZ(gpa, path) catch return false;
-        defer gpa.free(w);
-        return AddFontResourceExW(w.ptr, FR_PRIVATE, null) != 0;
-    }
-} else struct {
+const native = struct {
     extern fn FcConfigAppFontAddFile(config: ?*anyopaque, file: [*:0]const u8) c_int;
+    /// Process-private registration with fontconfig (nothing is installed system-wide).
     fn registerFont(gpa: std.mem.Allocator, path: []const u8) bool {
         const z = gpa.dupeSentinel(u8, path, 0) catch return false;
         defer gpa.free(z);
         return FcConfigAppFontAddFile(null, z.ptr) != 0;
     }
+    /// On Windows GTK's default Pango backend (GDI) does not list fonts registered only with
+    /// fontconfig, so ask for the fontconfig backend and point fontconfig at the configuration
+    /// shipped in `etc\\fonts` next to the program. Must run before GTK starts. A failure only
+    /// means the font may not display.
+    fn selectTextBackend(init: std.process.Init) void {
+        if (builtin.os.tag != .windows) return;
+        // The libraries read these with the C runtime's getenv, whose copy of the environment is
+        // not updated by SetEnvironmentVariableW, so go through _putenv_s.
+        const win = struct {
+            extern fn _putenv_s(name: [*:0]const u8, value: [*:0]const u8) c_int;
+            fn set(gpa: std.mem.Allocator, name: [:0]const u8, value: []const u8) void {
+                const v = gpa.dupeSentinel(u8, value, 0) catch return;
+                defer gpa.free(v);
+                _ = _putenv_s(name.ptr, v.ptr);
+            }
+        };
+        win.set(init.gpa, "PANGOCAIRO_BACKEND", "fontconfig");
+        const exe_dir = std.process.executableDirPathAlloc(init.io, init.gpa) catch return;
+        defer init.gpa.free(exe_dir);
+        const conf = std.fmt.allocPrint(init.gpa, "{s}\\etc\\fonts", .{exe_dir}) catch return;
+        defer init.gpa.free(conf);
+        win.set(init.gpa, "FONTCONFIG_PATH", conf);
+        const file = std.fmt.allocPrint(init.gpa, "{s}\\fonts.conf", .{conf}) catch return;
+        defer init.gpa.free(file);
+        win.set(init.gpa, "FONTCONFIG_FILE", file);
+    }
 };
 
 /// Makes the bundled font available to this process only (nothing is installed system-wide):
 /// it is written under the user's cache directory and registered with the platform's font
-/// system (fontconfig on Linux, GDI private fonts on Windows). Must run before GTK/Pango first
+/// system (fontconfig on every platform; on Windows GTK is switched to its fontconfig text backend). Must run before GTK/Pango first
 /// lists fonts. Failure is reported on stderr and is not fatal.
 fn registerBundledFont(init: std.process.Init) void {
+    native.selectTextBackend(init);
     const gpa = init.gpa;
     const dir = paths.resolve(gpa, builtin.os.tag, init.environ_map, .font_cache_dir) orelse return;
     defer gpa.free(dir);
@@ -270,6 +295,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (tview_built) tview.deinit();
     defer if (dview_built) dview.deinit();
     defer if (aview_built) aview.deinit();
+    defer if (cview_built) cview.deinit();
     defer if (pview_built) pview.deinit();
     defer if (audio_built) audio_view.deinit();
     var args = [_]?[*:0]const u8{ argv[0].ptr, null };

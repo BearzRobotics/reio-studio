@@ -74,7 +74,9 @@ pub fn build(b: *std.Build) void {
         exe_mod.addAnonymousImport(item[0], .{ .root_source_file = b.path(item[1]) });
     }
     core.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
-    if (target.result.os.tag != .windows) exe_mod.linkSystemLibrary("fontconfig", .{});
+    // fontconfig registers the bundled font for this process on every platform (on Windows too:
+    // GTK is told to use its fontconfig text backend there, see registerBundledFont).
+    exe_mod.linkSystemLibrary("fontconfig", .{});
 
     // reio-cli (SPECS 8): headless command-line tool over the core; no GTK.
     const cli_mod = b.createModule(.{

@@ -1,6 +1,6 @@
 # Windows
 
-Status as of 2026-12-15: the command-line tool and all headless code build and pass their tests for Windows (x86_64, `x86_64-windows-gnu`) under Wine. The GUI (`reio-studio`) has **not** been built or run on Windows. Windows is a target by owner decision (`docs/decisions/2026-12-15-windows-target.md`); it is not yet supported or promised.
+Status as of 2026-12-15: the command-line tool and all headless code build and pass their tests for Windows (x86_64, `x86_64-windows-gnu`) under Wine, and the GUI (`reio-studio.exe`) builds and starts under Wine. Neither has been run on real Windows. Windows is a target by owner decision (`docs/decisions/2026-12-15-windows-target.md`); it is not yet supported or promised.
 
 ## What was verified, and how
 
@@ -30,26 +30,37 @@ If `APPDATA` or `LOCALAPPDATA` is missing, empty or relative, `%USERPROFILE%\App
 
 Output is UTF-8 with LF line ends. RE_iO glyphs are private-use characters. The classic console may not decode UTF-8 or draw private-use characters even with the font installed; use `chcp 65001` and a terminal that supports the font, or `--json` and a program that reads UTF-8. This console behaviour was not tested.
 
-## GUI on Windows: what is known and unknown
+## Getting the Windows download
+
+The release page of the project's repository carries `reio-studio-0.0.1-windows-x86_64.zip`, a pre-release built on Linux (not on Windows). To use it:
+
+1. Unzip the **whole** folder somewhere you can write to (for example your Documents folder). Do not move `reio-studio.exe` out of it: the `.dll` files and the `share` and `lib` folders must stay next to it.
+2. Double-click `reio-studio.exe`. No installer, administrator rights or network are needed. Windows may warn about an unknown publisher because the files are not signed; that is expected for this pre-release.
+3. To remove the program, delete the folder. Your dictionary, settings and recordings are in `%APPDATA%\reio-studio` and `%LOCALAPPDATA%\reio-studio`, not in the folder.
+
+The folder also contains `etc\fonts` (font configuration the program needs; keep it), `README-WINDOWS.txt` (a short plain-text guide), `fonts\` (the RE_iO Script font to install by hand), `docs\` (this documentation as Markdown text files, readable in Notepad), `licenses\` and `NOTICE`.
+
+## GUI on Windows: what was done and what is still unknown
 
 | Topic | State |
 |---|---|
-| GTK 4 on Windows | GTK 4 supports Windows natively (Win32 GDK). Which distribution to build against (MSYS2, gvsbuild, vcpkg) is undecided and untested here |
-| The `gobject` Zig bindings | Generated from GObject introspection; use on Windows unverified |
-| Build | `build.zig` skips fontconfig on Windows and looks for GTK 4 through the usual system-library lookup; a Windows GTK 4 toolchain was not available, so a GUI cross-build was not attempted |
-| Bundled font | At start-up the program writes the font to the cache folder and registers it for the process with GDI (`AddFontResourceExW`, private). Whether GTK's Windows text backend then lists "RE_iO Script" is **unconfirmed**. If not, installing the font by hand (right-click the `.ttf`, Install) is the fallback, as in `docs/user/getting-started.md` |
+| Build | Cross-compiled on Linux: `zig build -Dtarget=x86_64-windows-gnu` with pkg-config pointed at the unpacked MSYS2 UCRT64 packages (`docs/build.md`, "Building for Windows"). Produces `reio-studio.exe` (about 8 MB before bundling) |
+| Starts under Wine 10 | Yes, 2026-12-15: the window "RE_iO Studio: untitled" opens, finds the bundled data (2268 sounds, 566 marked attested) and shows all seven tabs. Wine prints GDK warnings (frame clock, DWM blur, no input method); they come from Wine's emulation |
+| Text and font on Windows | At start-up the program writes the font to the cache folder, registers it for the process with fontconfig (`FcConfigAppFontAddFile`), and tells GTK to use its fontconfig text backend (`PANGOCAIRO_BACKEND=fontconfig`, `FONTCONFIG_PATH` and `FONTCONFIG_FILE` set to the `etc\fonts` folder shipped next to the program). Under Wine, 2026-12-15, this showed the real RE_iO glyphs in the Characters tab and clean interface text. Earlier attempts under Wine failed: GDI private registration (`AddFontResourceExW`) was accepted but GTK's default Windows text backend never listed the family (hex placeholder boxes), and that backend also garbled the ordinary letters. Whether real Windows behaves like Wine here is **unconfirmed**. If the glyphs show as boxes, install the font by hand (right-click `fonts\REiO-Script.ttf`, Install), restart, and report it |
+| Real Windows | **Not tested** at all. Untested: window behaviour, file dialogs, clipboard, theme and dark mode, high-DPI scaling, the Characters tab, audio (WASAPI), printing of PDFs, antivirus reactions |
 | File dialogs, clipboard, theme, dark mode | Provided by GTK; untested |
-| Packaging | Nothing yet: no installer, no bundled GTK runtime. A Windows user needs the GTK 4 runtime DLLs next to the program or on `PATH` |
-| Installing next to the user's settings | The program writes only under the folders above and files you choose |
+| Signing and installer | None. The files are unsigned; there is no installer |
+| Writes | Only under the folders above and files you choose |
 
 ## How to help verify (for a Windows user)
 
-1. Build or obtain `reio-cli.exe` and run `reio-cli.exe validate`; expected output ends `sha256: 65abadabf719e237446d7f86965fef0036fc129e26b4326a60fbe60b42c3fe99`.
-2. For the GUI, build with a GTK 4 for Windows and report: does the window open, are glyphs drawn, do open/save dialogs work, where did the dictionary file appear.
+1. Run `reio-cli.exe validate` in a command window; expected output ends `sha256: 65abadabf719e237446d7f86965fef0036fc129e26b4326a60fbe60b42c3fe99`.
+2. Double-click `reio-studio.exe` and report, in a note or issue: does the window open; does the Explorer show a "font is not installed" notice; do the glyphs in the **Characters** tab look like RE_iO letters or like boxes or ordinary letters; do Open and Save dialogs work; does **Copy character** paste into Notepad (it will show a box unless the font is installed) and into Word after installing the font; where did the dictionary file appear.
+3. If you can, run the **Audio** tab's Record on a real microphone and say whether the level reading moves.
 
 ## Known risks to resolve
 
-Console encoding; font registration through the GTK Windows backend; Windows long paths (over 260 characters) in saved files; atomic replace on network or synced folders; GTK runtime packaging and its licences (to be recorded in `NOTICE` when bundled).
+Console encoding; font registration through the GTK Windows backend; Windows long paths (over 260 characters) in saved files; atomic replace on network or synced folders; GTK runtime packaging (recorded in `NOTICE`; the bundle is unsigned and was assembled on Linux).
 
 ## Audio on Windows (not verified)
 

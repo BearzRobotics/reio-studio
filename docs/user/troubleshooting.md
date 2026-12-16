@@ -14,6 +14,8 @@ General rules: the program only reads datasets and config; it writes only files 
 
 ## Glyphs show as boxes
 
+This also applies to the Characters tab (`characters.md`), which draws glyphs with the same private font copy.
+
 RE_iO glyphs are private-use characters and need the RE_iO Script font. The program registers its bundled copy itself at each start, from `~/.cache/reio-studio/REiO-Script.ttf`. If the Explorer shows a font notice: check that directory is writable (a message on standard error says why the copy failed), or install the font yourself (`docs/user/getting-started.md`). Exported text and CSV contain the private-use characters; they display correctly only where the font is available.
 
 ## Transcription

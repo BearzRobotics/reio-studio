@@ -1,6 +1,44 @@
 # RE_iO Studio
 
-A desktop program (Zig, GTK4) to explore, compare and transcribe the sounds of the RE_iO script. Pre-alpha: only a headless core importer exists. See `ai/SPECS.md` for the specification and `docs/` for current status.
+A desktop program (Zig, GTK 4) to explore, compare and transcribe the sounds of the RE_iO script, and a **character map** for the RE_iO Script font: look up a glyph, copy it, paste it anywhere. It works offline and never uses the network.
+
+Status: **pre-release 0.0.1**. Most of the specification works (see below), but it has had little testing outside the developer's Linux machine, and the Windows download has only been run under Wine. No data in the program has been reviewed by the script's designer; the program says so wherever it matters.
+
+## What it does
+
+| Tab | What you can do |
+|---|---|
+| Explorer | Search and filter 2268 sounds by place, manner, voicing, typing code or code point; compare two sounds; copy a glyph or description |
+| Transcription | Write four-track transcripts (text, IPA, RE_iO, notes); insert glyphs by typing code; undo/redo; export text, CSV, PDF |
+| Atlas | Grid of sounds by manner and place family, with a plain list alongside |
+| Characters | Character map: every glyph of the font in a searchable grid; copy a glyph, its code point or its typing code; gather several in a Copy box |
+| Practice | Text exercises built from the table: identify the glyph, compare two sounds, type the code |
+| Audio | Play clips and record your own voice on an explicit press (recordings stay on your computer) |
+| Dictionary | Your own word list with several pronunciations; import and export with preview |
+
+There is also a command-line tool, `reio-cli`, to validate the table, list and show sounds, and convert typing codes (`docs/user/command-line.md`).
+
+## Download and run
+
+Downloads are on the [releases page](https://github.com/BearzRobotics/reio-studio/releases).
+
+- **Windows (64-bit):** unzip `reio-studio-0.0.1-windows-x86_64.zip` completely, then double-click `reio-studio.exe`. No installer or administrator rights are needed. See `docs/windows.md`.
+- **Linux (x86-64):** unpack `reio-studio-0.0.1-linux-x86_64.tar.gz` and run `bin/reio-studio`. It needs GTK 4 (4.10 or newer) installed.
+
+Both contain the documentation (`docs/`), the font (`fonts/`) and the licences. To start with your own table: `reio-studio TABLE.csv`.
+
+## Build from source
+
+Needs Zig 0.17.1 and, for the GUI, the GTK 4 development files. Zig fetches the other dependencies by hash.
+
+    zig build            # reio-studio and reio-cli into zig-out/bin/
+    zig build test       # headless tests
+
+Exact toolchain, offline builds, the Windows cross-build and releases: `docs/build.md`.
+
+## Documentation
+
+Everything is plain text under `docs/` and readable offline: `docs/user/` (start with `getting-started.md`), `docs/manpages/` (command, configuration and file-format references), `docs/data/` (dataset schema, provenance, limits), `docs/architecture.md`, `docs/decisions/`, `docs/build.md`, `docs/windows.md`. The project rules are in `ai/` (`SPECS.md`, `DOCUMENTATION.md`).
 
 ## License
 

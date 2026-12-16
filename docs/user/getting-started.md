@@ -36,7 +36,7 @@ The program defines no shortcuts of its own. Standard GTK keys work: **Tab** and
 
 ## Expected result of the first run
 
-A window titled "RE_iO Studio" with six tabs: Explorer, Transcription, Atlas, Practice, Audio, Dictionary. The Explorer says "bundled RE_iO Script data (upstream v0.0.4): 2268 sounds, 566 marked attested by upstream …" and "Showing 2268 of 2268 sounds". If the font notice appears instead of glyphs, see `troubleshooting.md`.
+A window titled "RE_iO Studio" with seven tabs: Explorer, Transcription, Atlas, Characters, Practice, Audio, Dictionary. The Explorer says "bundled RE_iO Script data (upstream v0.0.4): 2268 sounds, 566 marked attested by upstream …" and "Showing 2268 of 2268 sounds". If the font notice appears instead of glyphs, see `troubleshooting.md`.
 
 ## Safe export and the private-use font requirement
 
@@ -44,7 +44,7 @@ RE_iO glyphs are stored and exported as private-use characters (for example `U+E
 
 ## Windows
 
-Windows is a target but not yet supported; see `docs/windows.md` for what works (the command-line tool, verified under Wine) and what is unverified (the window). On Windows the font can be installed by right-clicking `REiO-Script.ttf` and choosing Install.
+A pre-release Windows download exists (a zip folder, no installer); see `docs/windows.md` for how to use it, what was verified (the command-line tool and the window starting, both under Wine) and what is unverified (everything on real Windows). On Windows the font can be installed by right-clicking `REiO-Script.ttf` and choosing Install.
 
 ## Installing or selecting assets
 

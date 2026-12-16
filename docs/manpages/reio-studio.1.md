@@ -12,13 +12,14 @@ reio-studio - explore, compare and transcribe sounds of the RE_iO script (pre-al
 
 Starts the graphical program for people who want to look up sounds of the RE_iO script, compare them by property, write transcripts, and keep a word list. It works offline, reads a glyph table (the bundled one unless you name another), and does not use the network. It does not convert between writing systems: no IPA mapping exists in the data, and nothing here is reviewed by the script's designer.
 
-The window has six tabs. Details for each are in the user guide pages named below.
+The window has seven tabs. Details for each are in the user guide pages named below.
 
 | Tab | Purpose | Guide |
 |---|---|---|
 | Explorer | Search and filter sounds, see related sounds, pin one to compare, copy | `docs/user/sound-explorer.md` |
 | Transcription | Four-track transcripts, glyph and typing-code insertion, find, undo/redo, export text, CSV and PDF | `docs/user/transcription.md`, `reio-transcript(5)` |
 | Atlas | Grid of sounds by manner and place family; lists the sounds of a cell and says what material is missing | `docs/user/sound-atlas.md` |
+| Characters | Character map: every glyph of the font in a searchable grid; copy a glyph, its code point or its typing code, or gather several in a Copy box | `docs/user/characters.md` |
 | Practice | Three text exercises (identify the glyph, compare two sounds, type the typing code) with retry and explanations; session counts only | `docs/user/practice.md` |
 | Audio | Play clips (none are included) and your own recordings; record from the microphone on an explicit press; every clip shows author, source and licence | `docs/user/audio.md`, `reio-clips(5)` |
 | Dictionary | Own word entries with several pronunciations; import with preview | `docs/user/dictionary.md`, `reio-dictionary(5)` |
@@ -119,7 +120,7 @@ Use another glyph table (a path with spaces, quoted):
 
 Check the version in a script, with no display:
 
-    reio-studio --version        # prints: reio-studio 0.0.0
+    reio-studio --version        # prints: reio-studio 0.0.1
 
 Use a table with a name that starts with a dash:
 
@@ -210,4 +211,4 @@ Source: no public repository or issue tracker is configured for this program yet
 
 # VERSION
 
-This manual describes reio-studio 0.0.0 as of 2026-12-15 (the version string printed by `--version`; no release exists yet).
+This manual describes reio-studio 0.0.1 as of 2026-12-15 (the version string printed by `--version`; 0.0.1 is the first pre-release).

@@ -42,6 +42,7 @@ Arrows point from user to dependency: `ui` may import `app` and `core`; `app` ma
 | main | `src/ui/main.zig` | Arguments, config, dataset and font registration, tab notebook |
 | browser | `src/ui/browser.zig` | Explorer tab |
 | atlas_view | `src/ui/atlas_view.zig` | Atlas tab |
+| charmap_view | `src/ui/charmap_view.zig` | Characters tab: virtualized grid of every dataset glyph (`GtkGridView` over a string model), search through `query.search`, copy buttons and the Copy box |
 | transcript_view | `src/ui/transcript_view.zig` | Transcription tab, file dialogs, discard prompt |
 | dictionary_view | `src/ui/dictionary_view.zig` | Dictionary tab, import preview dialog |
 
@@ -71,7 +72,7 @@ Arrows point from user to dependency: `ui` may import `app` and `core`; `app` ma
           '--- selected sound index --+--> "Insert selected" ---'
 ```
 
-Prose: one `Dataset` is parsed once at start-up and borrowed read-only by every view. The Explorer and Atlas both write the same `selected` sound index, which the Transcription tab reads. Typing codes are resolved only through the loaded dataset; unknown tokens are kept as typed and reported.
+Prose: one `Dataset` is parsed once at start-up and borrowed read-only by every view. The Explorer, Atlas and Characters tabs all write the same `selected` sound index, which the Transcription tab reads. Typing codes are resolved only through the loaded dataset; unknown tokens are kept as typed and reported.
 
 ```text
   Transcript (in memory) --toJson--> files.writeAtomic --> project.json

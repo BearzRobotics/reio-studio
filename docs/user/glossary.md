@@ -17,6 +17,8 @@ Plain-language meanings first. Terms in *italics* after a dash are synonyms you 
 | **transcription** | Writing speech down as symbols. In the Transcription tab it is your own input in four tracks | notation, writing down |
 | **phonetic transcription** | Records the actual sound, usually in square brackets, such as `[pʰ]` | narrow transcription |
 | **phonemic transcription** | Records only the distinctions a language uses, usually in slashes, such as `/p/` | broad transcription |
+| **character map (charmap)** | A tool that lists the characters of a font so you can pick and copy them. The Characters tab is one for the RE_iO Script font (`characters.md`) | charmap, special characters, symbol picker, insert symbol, copy glyph |
+| **code point** | The number Unicode gives a character, written `U+E000`. Every RE_iO glyph has one in the private use area | Unicode number, hex code, codepoint |
 | **IPA** | International Phonetic Alphabet. The program has no IPA mappings for RE_iO glyphs; IPA text is yours | phonetic alphabet |
 | **typing code** | A short code such as `a111` that stands for one glyph and can be typed instead of the glyph | input code, keyboard code, shortcut |
 | **PUA (private use area)** | Unicode range for characters with no standard meaning. RE_iO glyphs live there and only display with the RE_iO Script font | private use, E000 |

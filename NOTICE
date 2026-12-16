@@ -24,3 +24,17 @@ miniaudio (plays and records sound; vendored, unmodified, in third_party/miniaud
 
 The RE_iO Script glyph table and fonts in data/reio-script/ are MIT-licensed
 (data/reio-script/LICENSE); the phonetic classification behind them is Luciano Canepari's.
+
+The Windows download (see docs/windows.md) additionally contains the GTK 4 runtime and the libraries
+it needs, unmodified, taken from the MSYS2 UCRT64 package repository (https://www.msys2.org/).
+The exact package files and their SHA-256 sums are listed in tools/windows/gtk-packages.lock (also
+shipped as licenses/gtk-packages.lock); each package's licence texts are in licenses/runtime/.
+The licences involved are mainly LGPL-2.1-or-later (GTK, GLib, Pango, GdkPixbuf, GStreamer, ...),
+MIT (HarfBuzz, graphene, libepoxy, ...), BSD and zlib-style licences, and the GCC runtime library
+exception. Two bundled libraries are GPL-only: jbigkit (GPL-2.0) and lzo2 (GPL-2.0-or-later); GTK
+loads them for image formats. The Windows download as a whole is therefore distributed under the
+terms of the GPL, version 2, which this program's licence permits.
+Source code offer: the corresponding source of every bundled MSYS2 package is published by MSYS2 at
+https://repo.msys2.org/mingw/sources/ (file name: the package name and version from the lock file,
+ending in .src.tar.zst). The maintainer will also supply it on request. The source of RE_iO Studio is
+the repository this download was built from.

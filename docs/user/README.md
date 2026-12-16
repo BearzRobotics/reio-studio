@@ -9,6 +9,7 @@ Read offline. Everything here describes behaviour that exists unless it says "no
 | `sound-atlas.md` | Property grid and sound lists |
 | `transcription.md` | Four-track transcripts, glyph entry, export, PDF |
 | `audio.md` | Play clips, record your own voice, add clips with their licence |
+| `characters.md` | Character map: look up glyphs in the font and copy them |
 | `practice.md` | Text exercises from the table (no audio) |
 | `dictionary.md` | Word entries, import and export, backups |
 | `command-line.md` | The `reio-cli` command (experimental) |

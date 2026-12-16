@@ -56,16 +56,42 @@ Set `DISPLAY` on every command. Software rendering prints harmless Mesa/EGL warn
 
 ## Building for Windows
 
+Two builds, both made on Linux:
+
 ```text
 zig build cli -Dtarget=x86_64-windows-gnu          reio-cli.exe only; needs no GTK
 zig build test -Dtarget=x86_64-windows-gnu -fwine  headless tests as Windows binaries under Wine
 ```
 
-Verified 2026-12-15 (see `docs/windows.md`): 56 of 56 tests passed under Wine. The GUI was not cross-built: it needs a GTK 4 for Windows, which was not available.
+The full GUI build needs the Windows GTK 4 libraries. They come from MSYS2's UCRT64 repository, fetched by a script that needs only Python 3, `zstd` and `tar` and downloads over HTTPS from `mirror.msys2.org`:
+
+```text
+python3 -I tools/windows/fetch-gtk.py fetch  WORK      download the files named in tools/windows/gtk-packages.lock,
+                                                       check each SHA-256, unpack to WORK/sysroot/ucrt64
+export PKG_CONFIG_SYSROOT_DIR=WORK/sysroot
+export PKG_CONFIG_LIBDIR=$PKG_CONFIG_SYSROOT_DIR/ucrt64/lib/pkgconfig:$PKG_CONFIG_SYSROOT_DIR/ucrt64/share/pkgconfig
+zig build -Dtarget=x86_64-windows-gnu -Doptimize=ReleaseSafe --prefix OUT
+python3 -I tools/windows/package.py WORK/sysroot/ucrt64 OUT/bin DIST   assemble the folder to zip
+```
+
+Notes. `fetch-gtk.py resolve WORK` re-resolves the newest versions and rewrites the lock file; do that only to update deliberately and review the lock diff. The script gives each MinGW import library `libNAME.dll.a` an alias `NAME.lib` in WORK, because Zig's linker looks for that name; it changes nothing outside WORK. The MSYS2 package database is not signature-checked by the script; the per-file hashes only protect an already-locked file name. `package.py` finds the DLLs to ship by reading the import tables of the two executables and the image loaders, so it ships exactly what is needed; a warning lists any imported DLL that is neither a Windows system library nor in the runtime. It needs a host `glib-compile-schemas` and, for the pixbuf loader cache, `--query-loaders "wine64 {exe}"` (Wine) or a Windows machine. Zip DIST to make the download. See `docs/windows.md` for what has been verified.
+
+The build is verified to link and start under Wine; it has not been run on real Windows.
+
+## Releases
+
+Version numbers come from `build.zig.zon` and the `version` constants in `src/ui/main.zig` and `src/cli/cli.zig`; keep the three equal. To make the two downloads, as done for 0.0.1:
+
+```text
+tools/linux/package.sh OUT                  OUT/reio-studio-VERSION-linux-ARCH.tar.gz (needs system GTK 4 to run)
+fetch + build + package.py as above, then   (cd DIST/.. && zip -r reio-studio-VERSION-windows-x86_64.zip DIST-folder)
+```
+
+Then publish with `git tag -a vVERSION`, `git push origin main vVERSION` and a release that attaches both files and their `sha256sum` output. A release is marked pre-release until the Windows build has been checked on real Windows.
 
 ## Installation and packaging
 
-Not implemented yet. `zig build` installs only the two executables (`reio-studio`, `reio-cli`) into `zig-out/bin/` (or `--prefix PATH`). No desktop entry, icon, manual-page installation, or distribution package exists. Until then run the binary in place; the program needs no root and writes only under the XDG directories listed in `reio-studio(1)`.
+No installer, desktop entry, icon, manual-page installation or distribution package exists yet. `zig build` installs only the two executables (`reio-studio`, `reio-cli`) into `zig-out/bin/` (or `--prefix PATH`). The Linux tarball and the Windows folder (above) are run in place: the program needs no root and writes only under the XDG directories (Linux) or `%APPDATA%` and `%LOCALAPPDATA%` (Windows) listed in `reio-studio(1)` and `docs/windows.md`. Package smoke tests (SPECS section 9) are not done.
 
 ## Verification log (dated observations)
 
@@ -100,3 +126,5 @@ With the real upstream CSV (a copy outside this repository) the window was start
 2026-12-15, Audio (SPECS 7.5, second half): new tests: `wav` (round trip, chunk skipping, named refusals, size limits, 2000 random inputs must not panic), `clips` (provenance rules, ids and paths, JSON round trip, load errors, checksum, documentation example), `audio` (null-device playback to the end, null-device recording with length cap, bad arguments), `recordings` (save/reopen/load/delete, damaged manifest left untouched, reference import with tampering detected), config `[audio]` (every allowed rate, errors) and paths. Native: `zig build test` 17/17 steps, 72 core tests pass. `zig build test -Dtarget=x86_64-windows-gnu -fwine`: 84/84 passed (audio module cross-compiled with miniaudio for Windows, null device only). GUI on Xvfb (`:97`, isolated, `REIO_STUDIO_AUDIO=null`): Audio tab renders; Record showed "RECORDING 0:02" and the window title "Recording - RE_iO Studio", Stop saved a 2.3 s WAV (206 432 bytes at 44.1 kHz) and a manifest entry linked to U+E000 as unreviewed with a correct UTC time; reopening the program listed it with details; Play showed "Playing..." then "Finished playing."; Delete asked, Cancel kept both files, Delete removed the file and the entry; adding a clip without a licence was refused with a message and wrote nothing; with a licence it was stored with the SHA-256 of the original file (verified with `sha256sum`) and played; after one byte of the stored file was changed, Play was refused ("no longer matches the checksum"). Defects found and fixed during this run: a panic in the details panel (formatting a writer's buffer into itself), the add-clip form making the window 900 px tall (now scrolls), and the message line hidden below the form (moved above the list). NOT verified: real microphone and speakers (the silent test device only; the level meter was never seen moving), PulseAudio/PipeWire/ALSA behaviour, a refused-permission microphone, the length-limit auto-stop in the GUI, closing the window while recording, Wayland, keyboard-only use of the new tab, screen readers, Windows (GUI, WASAPI), recordings above a few seconds, and any real-world clip (only a synthetic tone was added).
 
 2026-12-15, first run on real hardware (by the owner, a Logitech C920 microphone through PipeWire): a recording was made and saved (8.25 s, 44.1 kHz mono, peak 31610 of 32767, SHA-256 recorded), so capture and saving work on real hardware. Reported: the level meter did not move, and closing the window while recording printed Gtk-CRITICAL assertions (widgets used after destruction) and, in debug builds, two small leak reports from `atlas_view.zig`. Fixed and checked on Xvfb: (1) shutdown no longer touches widgets (a `destroy` handler stops the 50 ms timer; `deinit` saves a running recording without any widget access; the sound link is captured when Record is pressed); closing mid-recording now prints nothing on standard error and the recording is saved; (2) the atlas voicing-dropdown strings no longer leak. Level meter: cause NOT established. The meter was never seen moving on real input, only checked with the silent test device. It now takes the peak from the samples actually read (`peakOf`, tested) and also shows the level as text ("level 37%"), so a missing bar is distinguishable from missing signal. Needs a retest on the real microphone.
+
+2026-12-15, Characters tab and Windows GUI build: new view `src/ui/charmap_view.zig` (no new unit tests: it is GTK code; the search it uses is `query.search`, already tested). GUI on Xvfb (`:97`, isolated): the Characters tab drew all 2268 glyphs with the real font; typing `U+E01` left "Showing 16 of 2268 glyphs"; selecting a glyph showed `U+E004 · typing code a511 · Labial-apical / Semi-nasal / voiced ... attested per upstream`; double-clicking two glyphs put them in the Copy box; **Copy all** followed by paste into the search box reproduced the two characters. Defect found and fixed in the same run: the detail line kept the previous glyph's text after a new search. Windows: `reio-studio.exe` cross-built (ReleaseSafe) against the locked MSYS2 UCRT64 packages and packaged (61 DLLs, 5 image loaders); `zig build test -Dtarget=x86_64-windows-gnu -fwine` 77/77 passed; under Wine 10 `reio-cli.exe validate` printed the expected checksum, `reio-studio.exe --version` printed 0.0.1, and the window opened with seven tabs and 2268 sounds. Three attempts to get the font drawn on Wine: GDI private registration (rejected by GTK's Windows text backend: placeholder boxes), fontconfig backend selected with `SetEnvironmentVariableW` (not seen by the libraries: C runtime environment copy), and finally `_putenv_s` plus `FONTCONFIG_PATH`/`FONTCONFIG_FILE` pointing at the shipped `etc\fonts` (real glyphs drawn). NOT verified: real Windows (window, dialogs, clipboard, scaling, theme), keyboard-only use of the Characters tab, Wayland, screen readers, the audio tab on Windows, installing the font on Windows and pasting into other programs.

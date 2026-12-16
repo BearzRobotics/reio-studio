@@ -15,7 +15,7 @@ const Io = std.Io;
 const dataset = reio.dataset;
 const query = reio.query;
 
-pub const version = "0.0.0";
+pub const version = "0.0.1";
 pub const schema_version = 1;
 
 pub const exit_ok: u8 = 0;
@@ -508,7 +508,7 @@ test "help and version succeed and write only stdout" {
     }
     const v = try exec(&.{"--version"});
     defer free(v);
-    try t.expectEqualStrings("reio-cli 0.0.0\n", v.out);
+    try t.expectEqualStrings("reio-cli 0.0.1\n", v.out);
 }
 
 test "usage errors exit 2 with a stderr message and empty stdout" {
