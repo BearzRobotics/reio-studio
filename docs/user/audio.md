@@ -44,7 +44,7 @@ You are responsible for having the right to use a clip. The program records the 
 ## Record your own voice
 
 1. Optionally select a sound in the **Explorer** tab, then tick **Link the next recording to the sound selected in the Explorer**. The link is stored as *not reviewed*.
-2. Press **● Record**. The microphone opens only now. The tab shows **● RECORDING** with the elapsed time and a level meter, and the window title becomes "Recording - RE_iO Studio" so it is visible from other tabs.
+2. Press **● Record**. The microphone opens only now. The tab shows **● RECORDING** with the elapsed time, a level readout in percent and a level meter, and the window title becomes "Recording - RE_iO Studio" so it is visible from other tabs.
 3. Press **■ Stop and save**. The recording is written as a WAV file and appears in the list.
 
 Recording also stops and is saved by itself when the length limit is reached (default 2 minutes), and when you close the window while recording. If the microphone cannot be opened you see a message and nothing is recorded.

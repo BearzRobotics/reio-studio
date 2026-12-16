@@ -47,10 +47,13 @@ pub const AtlasView = struct {
 
         const bar = gtk.Box.new(.horizontal, 6);
         bar.append(gtk.Label.new("Voicing label (upstream, unconfirmed):").as(gtk.Widget));
+        // GTK copies the strings, so the temporary copies live only until the dropdown exists.
+        var tmp = std.heap.ArenaAllocator.init(self.gpa);
+        defer tmp.deinit();
         var names: std.ArrayList(?[*:0]const u8) = .empty;
         defer names.deinit(self.gpa);
         try names.append(self.gpa, "Any");
-        for (self.voicing_values) |v| try names.append(self.gpa, (try self.gpa.dupeSentinel(u8, v, 0)).ptr);
+        for (self.voicing_values) |v| try names.append(self.gpa, (try tmp.allocator().dupeSentinel(u8, v, 0)).ptr);
         try names.append(self.gpa, null);
         const dd = gtk.DropDown.newFromStrings(@ptrCast(names.items.ptr));
         _ = gobject.Object.signals.notify.connect(dd, *AtlasView, &onVoicing, self, .{ .detail = "selected" });

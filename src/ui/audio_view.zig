@@ -48,6 +48,12 @@ pub const AudioView = struct {
     updating: bool = false,
 
     recorder: ?audio.Recorder = null,
+    /// `U+XXXX` chosen when Record was pressed (or empty); kept as plain data so saving at shutdown
+    /// never has to read a widget.
+    rec_sound: [16]u8 = undefined,
+    rec_sound_len: usize = 0,
+    /// Set when the window is destroyed: from then on no widget may be touched.
+    gone: bool = false,
     player: ?audio.Player = null,
     timer: c_uint = 0,
     pending: Pending = .none,
@@ -154,6 +160,7 @@ pub const AudioView = struct {
         ex.setChild(fsc.as(gtk.Widget));
         root.append(ex.as(gtk.Widget));
 
+        _ = gtk.Widget.signals.destroy.connect(self.window.as(gtk.Widget), *AudioView, &onWindowDestroy, self, .{});
         self.openStores();
         self.refresh();
         self.syncButtons();
@@ -162,7 +169,7 @@ pub const AudioView = struct {
 
     /// Stops what is running. A recording in progress is saved first.
     pub fn deinit(self: *AudioView) void {
-        if (self.recorder != null) self.finishRecording();
+        if (self.recorder != null) self.finishRecording(false); // widgets are already gone
         if (self.player) |*p| p.close();
         self.player = null;
         self.clearRows();
@@ -324,17 +331,26 @@ pub const AudioView = struct {
         if (self.timer == 0) self.timer = glib.timeoutAdd(50, &onTick, self);
     }
 
+    fn onWindowDestroy(_: *gtk.Widget, self: *AudioView) callconv(.c) void {
+        self.gone = true;
+    }
+
     fn onTick(data: ?*anyopaque) callconv(.c) c_int {
         const self: *AudioView = @ptrCast(@alignCast(data.?));
+        if (self.gone) {
+            self.timer = 0;
+            return 0; // window destroyed: stop without touching any widget; deinit saves a running recording
+        }
         if (self.recorder) |*r| {
             r.poll() catch {};
-            const frac = @as(f64, @floatFromInt(r.peak())) / 32767.0;
+            const peak = r.peak();
+            const frac = @as(f64, @floatFromInt(peak)) / 32767.0;
             self.level.setFraction(frac);
             const secs = r.durationMs() / 1000;
-            var buf: [200]u8 = undefined;
-            self.state_label.setText(fmtOr(&buf, "RECORDING", "● RECORDING  {d}:{d:0>2}  (stops by itself at {d}:{d:0>2})", .{ secs / 60, secs % 60, self.max_seconds / 60, self.max_seconds % 60 }).ptr);
+            var buf: [240]u8 = undefined;
+            self.state_label.setText(fmtOr(&buf, "RECORDING", "● RECORDING  {d}:{d:0>2}  level {d}%  (stops by itself at {d}:{d:0>2})", .{ secs / 60, secs % 60, @as(u32, peak) * 100 / 32767, self.max_seconds / 60, self.max_seconds % 60 }).ptr);
             if (r.full) {
-                self.finishRecording();
+                self.finishRecording(true);
                 self.setStatus("The length limit was reached, so recording stopped and was saved. Raise audio.max_recording_seconds in the configuration file for longer takes.");
             }
         }
@@ -366,6 +382,13 @@ pub const AudioView = struct {
             return;
         };
         self.recorder = rec;
+        self.rec_sound_len = 0;
+        if (self.link_check.getActive() != 0) {
+            if (self.browser.selected) |sel| {
+                const txt = std.fmt.bufPrint(&self.rec_sound, "U+{X:0>4}", .{self.browser.ds.sounds[sel].codepoint}) catch "";
+                self.rec_sound_len = txt.len;
+            }
+        }
         self.window.setTitle("Recording - RE_iO Studio");
         self.setStatus("Recording started.");
         self.ensureTimer();
@@ -374,32 +397,37 @@ pub const AudioView = struct {
 
     fn onStopRecording(_: *gtk.Button, self: *AudioView) callconv(.c) void {
         if (self.recorder == null) return;
-        self.finishRecording();
+        self.finishRecording(true);
     }
 
-    fn finishRecording(self: *AudioView) void {
+    /// Stops the microphone and saves what was recorded. With `ui` false (window already destroyed,
+    /// at shutdown) no widget is touched; a failure is reported on standard error instead.
+    fn finishRecording(self: *AudioView, ui: bool) void {
         var rec = self.recorder orelse return;
         self.recorder = null;
         rec.stop();
         defer rec.deinit();
-        self.window.setTitle("RE_iO Studio");
-        self.state_label.setText("Not recording.");
-        self.level.setFraction(0);
-        self.syncButtons();
-        if (rec.samples.items.len == 0) return self.setStatus("Nothing was captured, so nothing was saved.");
-        const store = self.mine orelse return self.setStatus("There is no recordings folder, so the recording could not be saved.");
-        _ = store;
-        const s = &self.mine.?;
-        var sound_buf: [16]u8 = undefined;
-        const sound: []const u8 = blk: {
-            if (self.link_check.getActive() == 0) break :blk "";
-            const sel = self.browser.selected orelse break :blk "";
-            break :blk std.fmt.bufPrint(&sound_buf, "U+{X:0>4}", .{self.browser.ds.sounds[sel].codepoint}) catch "";
+        if (ui) {
+            self.window.setTitle("RE_iO Studio");
+            self.state_label.setText("Not recording.");
+            self.level.setFraction(0);
+            self.syncButtons();
+        }
+        if (rec.samples.items.len == 0) {
+            if (ui) self.setStatus("Nothing was captured, so nothing was saved.");
+            return;
+        }
+        const s = if (self.mine) |*m| m else {
+            if (ui) self.setStatus("There is no recordings folder, so the recording could not be saved.") else std.debug.print("reio-studio: no recordings folder; the recording was not saved\n", .{});
+            return;
         };
+        const sound = self.rec_sound[0..self.rec_sound_len];
         const id = s.saveRecording(rec.samples.items, rec.rate, rec.channels, sound, "") catch |e| {
             var b: [500]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&b, "The recording could not be saved ({t}). It is lost.", .{e}) catch "The recording could not be saved.");
+            if (ui) self.setStatus(std.fmt.bufPrint(&b, "The recording could not be saved ({t}). It is lost.", .{e}) catch "The recording could not be saved.") else std.debug.print("reio-studio: the recording could not be saved ({t})\n", .{e});
+            return;
         };
+        if (!ui) return;
         var b: [500]u8 = undefined;
         self.setStatus(std.fmt.bufPrint(&b, "Saved {s} ({d} s){s}.", .{ id, rec.durationMs() / 1000, if (sound.len > 0) ", linked to the sound selected in the Explorer (not reviewed)" else "" }) catch "Saved.");
         self.refresh();

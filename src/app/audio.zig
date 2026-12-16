@@ -17,11 +17,28 @@ extern fn ra_play_backend(p: *const RaPlay) [*:0]const u8;
 extern fn ra_rec_open(rate: u32, channels: u32, use_null: c_int) ?*RaRec;
 extern fn ra_rec_read(r: *RaRec, out: [*]i16, max_frames: usize) usize;
 extern fn ra_rec_dropped(r: *const RaRec) u64;
-extern fn ra_rec_peak(r: *RaRec) c_int;
 extern fn ra_rec_close(r: *RaRec) void;
 extern fn ra_rec_backend(r: *const RaRec) [*:0]const u8;
 
 pub const Error = error{ Unavailable, BadFormat, OutOfMemory };
+
+/// Loudest absolute sample value, 0..32767 (-32768 counts as 32767).
+pub fn peakOf(samples: []const i16) u15 {
+    var m: u15 = 0;
+    for (samples) |s| {
+        const a: u15 = if (s == std.math.minInt(i16)) 32767 else @intCast(@abs(s));
+        if (a > m) m = a;
+    }
+    return m;
+}
+
+test "peakOf" {
+    try std.testing.expectEqual(@as(u15, 0), peakOf(&.{}));
+    try std.testing.expectEqual(@as(u15, 0), peakOf(&.{ 0, 0 }));
+    try std.testing.expectEqual(@as(u15, 1234), peakOf(&.{ 5, -1234, 900 }));
+    try std.testing.expectEqual(@as(u15, 32767), peakOf(&.{ 1, -32768 }));
+    try std.testing.expectEqual(@as(u15, 32767), peakOf(&.{32767}));
+}
 
 /// Which device implementation to use. `null_device` plays nothing and records silence.
 pub const Device = enum { system, null_device };
@@ -63,6 +80,8 @@ pub const Recorder = struct {
     samples: std.ArrayList(i16) = .empty,
     /// True once the length cap was reached; further audio is discarded and the caller should stop.
     full: bool = false,
+    /// Loudest absolute sample read since the last call to `peak`.
+    loudest: u15 = 0,
 
     /// Starts recording at once. Recording stops being stored after `max_seconds`.
     pub fn start(gpa: std.mem.Allocator, rate: u32, channels: u16, max_seconds: u32, device: Device) Error!Recorder {
@@ -78,6 +97,7 @@ pub const Recorder = struct {
         while (true) {
             const n = ra_rec_read(self.h, &chunk, per);
             if (n == 0) return;
+            self.loudest = @max(self.loudest, peakOf(chunk[0 .. n * self.channels]));
             const have = self.samples.items.len / self.channels;
             const room = self.max_frames -| have;
             const take = @min(n, room);
@@ -89,9 +109,12 @@ pub const Recorder = struct {
     pub fn durationMs(self: *const Recorder) u64 {
         return self.samples.items.len / self.channels * 1000 / self.rate;
     }
-    /// Loudest sample since the previous call (0..32767) for a level meter.
+    /// Loudest sample read since the previous call (0..32767) for a level meter. Computed from the
+    /// samples `poll` actually moved into memory, so it always matches what is being saved.
     pub fn peak(self: *Recorder) u15 {
-        return @intCast(@max(0, @min(32767, ra_rec_peak(self.h))));
+        const v = self.loudest;
+        self.loudest = 0;
+        return v;
     }
     pub fn droppedFrames(self: *const Recorder) u64 {
         return ra_rec_dropped(self.h);
