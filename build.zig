@@ -195,6 +195,8 @@ fn installSupportFiles(b: *std.Build) void {
     b.installFile("data/desktop/" ++ app_id ++ ".desktop", "share/applications/" ++ app_id ++ ".desktop");
     b.installFile("data/desktop/" ++ app_id ++ ".metainfo.xml", "share/metainfo/" ++ app_id ++ ".metainfo.xml");
     b.installDirectory(.{ .source_dir = b.path("data/icons/hicolor"), .install_dir = .prefix, .install_subdir = "share/icons/hicolor" });
+    // Compiled translation catalogs (tools/i18n.py compile); the program looks in share/reio-studio/locale.
+    b.installDirectory(.{ .source_dir = b.path("data/locale"), .install_dir = .prefix, .install_subdir = "share/reio-studio/locale" });
     // Offline help: the whole documentation tree.
     b.installDirectory(.{ .source_dir = b.path("docs"), .install_dir = .prefix, .install_subdir = "share/doc/reio-studio" });
 

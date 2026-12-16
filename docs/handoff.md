@@ -1,15 +1,15 @@
 # Handoff
 
-State of RE_iO Studio as of 2026-12-15, for whoever continues (human or agent). Read `ai/AGENT.md`, `ai/SPECS.md` and `ai/DOCUMENTATION.md` first; this page is what they do not say. Describe actual behaviour; it does not promise anything.
+State of RE_iO Studio as of 2026-12-15 (release 0.0.3), for whoever continues (human or agent). Read `ai/AGENT.md`, `ai/SPECS.md` and `ai/DOCUMENTATION.md` first; this page is what they do not say. Describe actual behaviour; it does not promise anything.
 
 ## What exists
 
-Zig 0.17.1 and GTK 4 (the `gobject` bindings, same package as DKDE). Public repository `https://github.com/BearzRobotics/reio-studio`, branch `main`. Released: `v0.0.1` (superseded: console window on Windows) and `v0.0.2`, both pre-releases, each with a Linux tarball and a Windows zip. Local commit `eb37880` (installation files, icon, manuals, translation loader) is **not pushed and not released**.
+Zig 0.17.1 and GTK 4 (the `gobject` bindings, same package as DKDE). Public repository `https://github.com/BearzRobotics/reio-studio`, branch `main`. Released (all pre-releases, each with a Linux tarball and a Windows zip): `v0.0.1` (superseded: console window on Windows), `v0.0.2`, and `v0.0.3` (desktop entry, icon, manual pages, translation support). `dkbuild` was told about each from 0.0.2 on.
 
 | Part | Where | State |
 |---|---|---|
 | Core library (GTK-free, no I/O; LGPL) | `src/core/` | CSV import, dataset, query, transcript, dictionary, atlas, practice, WAV, clip manifest. Headless tests |
-| App layer (GPL) | `src/app/` | config, paths, atomic files, PDF export, audio, recordings, i18n loader |
+| App layer (GPL) | `src/app/` | config, paths, atomic files, PDF export, audio, recordings, i18n loader and `{name}` formatter |
 | GUI | `src/ui/` | Tabs: Explorer, Transcription, Atlas, Characters, Practice, Audio, Dictionary |
 | CLI | `src/cli/` | `reio-cli`: validate, list, show, convert; text and JSON |
 | Docs | `docs/` | user guide, manpages (Markdown masters), data, decisions, build, windows, this page |
@@ -24,6 +24,7 @@ zig build                                     both programs into zig-out/bin
 zig build test                                headless tests (native)
 zig build test -Dtarget=x86_64-windows-gnu -fwine   same as Windows binaries under Wine
 zig build --prefix P [-Dman-markdown=true] [-Dman-roff=true]   install (docs/build.md)
+python3 tools/i18n.py extract                 refresh po/reio-studio.pot after changing any tr() text
 ```
 
 Zig 0.17.1 quirks that cost time: `**` array repeat does not lex (use `@splat`); a test block must reference each module (`_ = mod;`) or its tests silently do not run; do not `@import` a file by path in a module that also receives it as a named module; formatting a fixed buffer back into itself panics; use `/usr/bin/grep` where `grep` is ugrep. Never touch GTK widgets from worker threads; audio threads never call into Zig or GTK.
@@ -47,7 +48,7 @@ The zip is cross-compiled on Linux against pinned MSYS2 UCRT64 packages (`tools/
 2. Update docs in the same change; add a verification-log entry; run both test suites; commit.
 3. Build and package: `tools/linux/package.sh OUT`; the Windows commands from `docs/build.md`; `sha256sum` both into `SHA256SUMS`. Unpack the Windows zip on the VM and run it.
 4. `git tag -a vX.Y.Z`, push `main` and the tag, `gh release create vX.Y.Z --prerelease` with both files, `SHA256SUMS` and honest notes (what was and was not tested).
-5. **Message the `dkbuild` session** with repo, tag, asset names and sums, build requirements and what is missing, so it can package the release for FenrirOS (owner's standing instruction; the 0.0.2 message is the template). A FenrirOS package builds with `-Dman-markdown=true`.
+5. **Message the `dkbuild` session** with repo, tag, asset names and sums, build requirements and what is missing, so it can package the release for FenrirOS (owner's standing instruction; the 0.0.2 message is the template). A FenrirOS package builds with `-Dman-markdown=true`. Windows: the zip is assembled by `package.py` (it now also copies `data/locale` as `locale\`).
 
 ## Not done (in rough priority)
 

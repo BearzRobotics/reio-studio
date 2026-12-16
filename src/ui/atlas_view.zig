@@ -11,6 +11,8 @@ const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const Browser = @import("browser.zig").Browser;
 const atlas = reio.atlas;
+const i18n = @import("i18n");
+const tr = i18n.tr;
 
 const font_family = "RE_iO Script";
 
@@ -40,19 +42,19 @@ pub const AtlasView = struct {
         rw.setMarginStart(6);
         rw.setMarginEnd(6);
 
-        const note = gtk.Label.new("Grid of sounds by manner (rows) and place family (columns), counted from the loaded dataset's own fields. The numbers are counts, not a phonetic chart. Choose a cell to list its sounds; the list below is the same information as text.");
+        const note = gtk.Label.new(tr("Grid of sounds by manner (rows) and place family (columns), counted from the loaded dataset's own fields. The numbers are counts, not a phonetic chart. Choose a cell to list its sounds; the list below is the same information as text.").ptr);
         note.setXalign(0);
         note.setWrap(1);
         root.append(note.as(gtk.Widget));
 
         const bar = gtk.Box.new(.horizontal, 6);
-        bar.append(gtk.Label.new("Voicing label (upstream, unconfirmed):").as(gtk.Widget));
+        bar.append(gtk.Label.new(tr("Voicing label (upstream, unconfirmed):").ptr).as(gtk.Widget));
         // GTK copies the strings, so the temporary copies live only until the dropdown exists.
         var tmp = std.heap.ArenaAllocator.init(self.gpa);
         defer tmp.deinit();
         var names: std.ArrayList(?[*:0]const u8) = .empty;
         defer names.deinit(self.gpa);
-        try names.append(self.gpa, "Any");
+        try names.append(self.gpa, tr("Any").ptr);
         for (self.voicing_values) |v| try names.append(self.gpa, (try tmp.allocator().dupeSentinel(u8, v, 0)).ptr);
         try names.append(self.gpa, null);
         const dd = gtk.DropDown.newFromStrings(@ptrCast(names.items.ptr));
@@ -66,7 +68,7 @@ pub const AtlasView = struct {
         gs.as(gtk.Widget).setVexpand(1);
         root.append(gs.as(gtk.Widget));
 
-        self.cell_title = gtk.Label.new("No cell chosen.");
+        self.cell_title = gtk.Label.new(tr("No cell chosen.").ptr);
         self.cell_title.setXalign(0);
         root.append(self.cell_title.as(gtk.Widget));
         self.list = gtk.ListBox.new();
@@ -76,7 +78,7 @@ pub const AtlasView = struct {
         ls.as(gtk.Widget).setVexpand(1);
         root.append(ls.as(gtk.Widget));
 
-        self.detail = gtk.Label.new("Select a sound to see what is known and what is missing.");
+        self.detail = gtk.Label.new(tr("Select a sound to see what is known and what is missing.").ptr);
         self.detail.setXalign(0);
         self.detail.setWrap(1);
         self.detail.setSelectable(1);
@@ -97,7 +99,7 @@ pub const AtlasView = struct {
         const i = dd.getSelected();
         self.voicing = if (i == 0 or i > self.voicing_values.len) null else self.voicing_values[i - 1];
         self.rebuildGrid() catch {
-            self.detail.setText("Out of memory while building the grid.");
+            self.detail.setText(tr("Out of memory while building the grid.").ptr);
         };
     }
 
@@ -108,7 +110,7 @@ pub const AtlasView = struct {
         self.grid = null;
         self.gpa.free(self.ctxs);
         self.ctxs = &.{};
-        self.clearList("No cell chosen.");
+        self.clearList(tr("No cell chosen."));
 
         var g = try atlas.build(self.gpa, self.browser.ds, self.voicing);
         errdefer g.deinit();
@@ -132,8 +134,8 @@ pub const AtlasView = struct {
                 const n = g.count(mi, fi);
                 const label = if (n == 0) "–" else fmtOr(&buf, "?", "{d}", .{n});
                 const b = gtk.Button.newWithLabel(label.ptr);
-                var tb: [1200]u8 = undefined;
-                b.as(gtk.Widget).setTooltipText(fmtOr(&tb, "cell", "{s} · {s}: {d} sounds, {d} marked attested by upstream", .{ m, g.families[fi], n, g.attestedCount(mi, fi) }).ptr);
+                var tb: [2400]u8 = undefined;
+                b.as(gtk.Widget).setTooltipText(i18n.fmt(&tb, tr("{manner} · {family}: {count} sounds, {attested} marked attested by upstream"), .{ .manner = m, .family = g.families[fi], .count = n, .attested = g.attestedCount(mi, fi) }).ptr);
                 b.as(gtk.Widget).setSensitive(@intFromBool(n > 0));
                 ctxs[mi * g.families.len + fi] = .{ .view = self, .manner = mi, .family = fi };
                 _ = gtk.Button.signals.clicked.connect(b, *CellCtx, &onCell, &ctxs[mi * g.families.len + fi], .{});
@@ -158,14 +160,14 @@ pub const AtlasView = struct {
         const fam = g.families[ctx.family];
         const man = g.manners[ctx.manner];
         const idx = atlas.cell(self.gpa, self.browser.ds, fam, man, self.voicing) catch {
-            self.detail.setText("Out of memory.");
+            self.detail.setText(tr("Out of memory.").ptr);
             return;
         };
         self.list.removeAll();
         self.gpa.free(self.shown);
         self.shown = idx;
-        var tb: [1200]u8 = undefined;
-        self.cell_title.setText(fmtOr(&tb, "Cell", "{s} · {s}: {d} sounds", .{ man, fam, idx.len }).ptr);
+        var tb: [2400]u8 = undefined;
+        self.cell_title.setText(i18n.fmt(&tb, tr("{manner} · {family}: {count} sounds"), .{ .manner = man, .family = fam, .count = idx.len }).ptr);
         for (idx) |si| {
             const s = self.browser.ds.sounds[si];
             const row = gtk.Box.new(.horizontal, 8);
@@ -175,8 +177,10 @@ pub const AtlasView = struct {
             const gl = gtk.Label.new(null);
             gl.setMarkup(fmtOr(&mb, "", "<span font_family=\"" ++ font_family ++ "\" size=\"200%\">{s}</span>", .{u[0..n]}).ptr);
             row.append(gl.as(gtk.Widget));
-            var lb: [1200]u8 = undefined;
-            const tl = gtk.Label.new(fmtOr(&lb, "?", "U+{X:0>4}  {s}  {s}  {s}{s}", .{ s.codepoint, s.typing_code, s.place_name, s.voicing, if (s.attested) "  [attested per upstream]" else "" }).ptr);
+            var lb: [2400]u8 = undefined;
+            var cb: [16]u8 = undefined;
+            const tmpl = if (s.attested) tr("{cp}  {code}  {place}  {voicing}  [attested per upstream]") else tr("{cp}  {code}  {place}  {voicing}");
+            const tl = gtk.Label.new(i18n.fmt(&lb, tmpl, .{ .cp = cpStr(&cb, s.codepoint), .code = s.typing_code, .place = s.place_name, .voicing = s.voicing }).ptr);
             tl.setXalign(0);
             row.append(tl.as(gtk.Widget));
             self.list.append(row.as(gtk.Widget));
@@ -190,21 +194,25 @@ pub const AtlasView = struct {
         const si = self.shown[i];
         self.browser.selected = si;
         const s = self.browser.ds.sounds[si];
-        var buf: [2600]u8 = undefined;
-        const text = fmtOr(&buf, "(too long to show)",
-            \\U+{X:0>4} · typing code {s} · place: {s} · place family: {s} · manner: {s} · voicing: {s} (upstream label, unconfirmed)
-            \\Source attestation: {s}
-            \\Review status: not reviewed (no reviewed data is bundled)
-            \\Articulation description: not available (no reviewed text)
-            \\Diagram: not available
-            \\Examples: not available
-            \\Reference recordings: not available
-            \\Citations: not available
-            \\Selected for "Insert selected sound" in the Transcription tab.
-        , .{ s.codepoint, s.typing_code, s.place_name, s.place_family, s.manner, s.voicing, if (s.attested) "marked attested by upstream (an assertion in the data, not verified here)" else "not marked attested by upstream" });
+        var buf: [5200]u8 = undefined;
+        var cb: [16]u8 = undefined;
+        const text = i18n.fmt(&buf, tr("{cp} · typing code {code} · place: {place} · place family: {family} · manner: {manner} · voicing: {voicing} (upstream label, unconfirmed)\nSource attestation: {attestation}\nReview status: not reviewed (no reviewed data is bundled)\nArticulation description: not available (no reviewed text)\nDiagram: not available\nExamples: not available\nReference recordings: not available\nCitations: not available\nSelected for \"Insert selected sound\" in the Transcription tab."), .{
+            .cp = cpStr(&cb, s.codepoint),
+            .code = s.typing_code,
+            .place = s.place_name,
+            .family = s.place_family,
+            .manner = s.manner,
+            .voicing = s.voicing,
+            .attestation = if (s.attested) tr("marked attested by upstream (an assertion in the data, not verified here)") else tr("not marked attested by upstream"),
+        });
         self.detail.setText(text.ptr);
     }
 };
+
+/// `U+E000` style text for a codepoint; not translated.
+fn cpStr(buf: []u8, cp: anytype) []const u8 {
+    return std.fmt.bufPrint(buf, "U+{X:0>4}", .{cp}) catch "";
+}
 
 fn fmtZ(buf: []u8, comptime f: []const u8, args: anytype) ?[:0]const u8 {
     return std.fmt.bufPrintSentinel(buf, f, args, 0) catch null;

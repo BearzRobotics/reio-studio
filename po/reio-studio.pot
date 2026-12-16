@@ -1,0 +1,1400 @@
+# Translation template for RE_iO Studio.
+# Copy to po/<language>.po and translate the msgstr lines.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: reio-studio\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/ui/dictionary_view.zig:222
+msgid "  [imported]"
+msgstr ""
+
+#: src/ui/charmap_view.zig:245
+msgid "  ·  attested per upstream"
+msgstr ""
+
+#: src/ui/audio_view.zig:274
+msgid "  ·  linked to a sound"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:504
+msgid " Not stored on disk (see above); use Export."
+msgstr ""
+
+#: src/ui/audio_view.zig:322
+msgid "(details too long to show)"
+msgstr ""
+
+#: src/ui/browser.zig:237
+msgid "(glyph unavailable: font not installed)"
+msgstr ""
+
+#: src/ui/audio_view.zig:206
+msgid "(message too long to show)"
+msgstr ""
+
+#: src/ui/practice_view.zig:197 src/ui/transcript_view.zig:197
+msgid "(message too long)"
+msgstr ""
+
+#: src/ui/audio_view.zig:232
+msgid "(no folder available)"
+msgstr ""
+
+#: src/ui/practice_view.zig:166
+msgid "(prompt too long)"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:222
+msgid "(too long to show)"
+msgstr ""
+
+#: src/ui/audio_view.zig:446
+msgid ", linked to the sound selected in the Explorer (not reviewed)"
+msgstr ""
+
+#: src/ui/browser.zig:280
+msgid "; and {count} more"
+msgstr ""
+
+#: src/ui/charmap_view.zig:50
+msgid "A character map for the RE_iO Script font. Choose a glyph to see its code point and description; double-click it (or press Enter) to add it to the Copy box below."
+msgstr ""
+
+#: src/ui/audio_view.zig:583
+msgid "A clip with this id already exists."
+msgstr ""
+
+#: src/ui/audio_view.zig:590
+msgid "A field is too long."
+msgstr ""
+
+#: src/ui/audio_view.zig:140
+msgid "Add a clip made by someone else (you must have the right to use it)"
+msgstr ""
+
+#: src/ui/audio_view.zig:156
+msgid "Add clip"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:470
+msgid "Add new only"
+msgstr ""
+
+#: src/ui/transcript_view.zig:87
+msgid "Add segment"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:97
+msgid "Add the entry, or update the selected one"
+msgstr ""
+
+#: src/ui/charmap_view.zig:119
+msgid "Add to Copy box"
+msgstr ""
+
+#: src/ui/browser.zig:75
+msgid "All sounds"
+msgstr ""
+
+#: src/ui/practice_view.zig:246
+msgid "Answer: {explanation}"
+msgstr ""
+
+#: src/ui/atlas_view.zig:57
+msgid "Any"
+msgstr ""
+
+#: src/ui/browser.zig:73
+msgid "Any manner"
+msgstr ""
+
+#: src/ui/browser.zig:72
+msgid "Any place"
+msgstr ""
+
+#: src/ui/browser.zig:74
+msgid "Any voicing"
+msgstr ""
+
+#: src/ui/main.zig:100
+msgid "Atlas"
+msgstr ""
+
+#: src/ui/browser.zig:75
+msgid "Attested only"
+msgstr ""
+
+#: src/ui/practice_view.zig:69
+msgid "Attested sounds only (upstream's flag)"
+msgstr ""
+
+#: src/ui/main.zig:123
+msgid "Audio"
+msgstr ""
+
+#: src/ui/audio_view.zig:150
+msgid "Author / speaker (required)"
+msgstr ""
+
+#: src/ui/audio_view.zig:308
+msgid "Author: {author}\n"
+msgstr ""
+
+#: src/ui/main.zig:288 src/ui/main.zig:291
+msgid "Bad config."
+msgstr ""
+
+#: src/ui/audio_view.zig:490 src/ui/dictionary_view.zig:470 src/ui/transcript_view.zig:354
+msgid "Cancel"
+msgstr ""
+
+#: src/ui/main.zig:291
+msgid "Cannot read config {path}: {error}."
+msgstr ""
+
+#: src/ui/main.zig:190
+msgid "Cannot read dataset file."
+msgstr ""
+
+#: src/ui/main.zig:190
+msgid "Cannot read {path}: {error}"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:445 src/ui/transcript_view.zig:528
+msgid "Cannot read {path}: {err}"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:169
+msgid "Cannot read {path}: {err}. It will not be overwritten, so changes are not stored; use Export to keep them."
+msgstr ""
+
+#: src/ui/main.zig:105
+msgid "Characters"
+msgstr ""
+
+#: src/ui/charmap_view.zig:126
+msgid "Characters gathered here; you can also type or edit in it"
+msgstr ""
+
+#: src/ui/practice_view.zig:101
+msgid "Check"
+msgstr ""
+
+#: src/ui/audio_view.zig:143
+msgid "Choose WAV file…"
+msgstr ""
+
+#: src/ui/audio_view.zig:536
+msgid "Choose a WAV file"
+msgstr ""
+
+#: src/ui/audio_view.zig:564
+msgid "Choose a WAV file first."
+msgstr ""
+
+#: src/ui/charmap_view.zig:270 src/ui/charmap_view.zig:277 src/ui/charmap_view.zig:283 src/ui/charmap_view.zig:290
+msgid "Choose a glyph first."
+msgstr ""
+
+#: src/ui/practice_view.zig:192
+msgid "Choose an answer. You can try again if it is wrong."
+msgstr ""
+
+#: src/ui/charmap_view.zig:129
+msgid "Clear"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:96
+msgid "Clear the form to write a new entry"
+msgstr ""
+
+#: src/ui/audio_view.zig:602
+msgid "Clip added with its author, source and licence."
+msgstr ""
+
+#: src/ui/audio_view.zig:306
+msgid "Clip made by someone else"
+msgstr ""
+
+#: src/ui/practice_view.zig:65
+msgid "Compare two sounds"
+msgstr ""
+
+#: src/ui/browser.zig:258
+msgid "Compared with pinned {cp}: differs in {dims}."
+msgstr ""
+
+#: src/ui/browser.zig:256
+msgid "Compared with pinned {cp}: no differences in place, manner, voicing or attested flag."
+msgstr ""
+
+#: src/ui/main.zig:288
+msgid "Config {path}: {error}: {message}."
+msgstr ""
+
+#: src/ui/transcript_view.zig:94
+msgid "Convert typing codes through the loaded dataset and insert them into the current RE_iO cell"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:310
+msgid "Copied into the form. Change the headword or language, then Save entry (the same headword and language as an existing entry is refused)."
+msgstr ""
+
+#: src/ui/charmap_view.zig:266
+msgid "Copied {what}."
+msgstr ""
+
+#: src/ui/charmap_view.zig:128
+msgid "Copy all"
+msgstr ""
+
+#: src/ui/charmap_view.zig:123
+msgid "Copy box:"
+msgstr ""
+
+#: src/ui/charmap_view.zig:116
+msgid "Copy character"
+msgstr ""
+
+#: src/ui/charmap_view.zig:117
+msgid "Copy code point"
+msgstr ""
+
+#: src/ui/browser.zig:116
+msgid "Copy description"
+msgstr ""
+
+#: src/ui/browser.zig:115
+msgid "Copy glyph"
+msgstr ""
+
+#: src/ui/audio_view.zig:156
+msgid "Copy the file into the clip library with this provenance"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:99
+msgid "Copy to new"
+msgstr ""
+
+#: src/ui/charmap_view.zig:118
+msgid "Copy typing code"
+msgstr ""
+
+#: src/ui/practice_view.zig:213
+msgid "Correct. {explanation}"
+msgstr ""
+
+#: src/ui/transcript_view.zig:231 src/ui/transcript_view.zig:253
+msgid "Could not add a segment."
+msgstr ""
+
+#: src/ui/transcript_view.zig:239
+msgid "Could not delete the segment."
+msgstr ""
+
+#: src/ui/main.zig:182
+msgid "Dataset rejected."
+msgstr ""
+
+#: src/ui/audio_view.zig:490
+msgid "Delete"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:98
+msgid "Delete entry"
+msgstr ""
+
+#: src/ui/transcript_view.zig:88
+msgid "Delete segment"
+msgstr ""
+
+#: src/ui/transcript_view.zig:88
+msgid "Delete the current segment (undoable)"
+msgstr ""
+
+#: src/ui/audio_view.zig:131
+msgid "Delete the selected clip (asks first)"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:98
+msgid "Delete the selected entry"
+msgstr ""
+
+#: src/ui/audio_view.zig:488
+msgid "Delete this clip?"
+msgstr ""
+
+#: src/ui/audio_view.zig:523
+msgid "Delete: {reason}"
+msgstr ""
+
+#: src/ui/audio_view.zig:527
+msgid "Deleted."
+msgstr ""
+
+#: src/ui/audio_view.zig:131
+msgid "Delete…"
+msgstr ""
+
+#: src/ui/main.zig:127
+msgid "Dictionary"
+msgstr ""
+
+#: src/ui/transcript_view.zig:354
+msgid "Discard changes"
+msgstr ""
+
+#: src/ui/transcript_view.zig:352
+msgid "Discard unsaved changes?"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:104
+msgid "Entries are your own data; nothing is supplied or checked against any language."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:467
+msgid "Entries in the file: {total}\n  New: {new}\n  Already here and identical: {same}\n  Same headword and language as one of yours, but different: {conflict}\n  Repeats of an earlier entry in the same file (skipped): {repeats}\n\nImported entries are marked [imported] and are read-only. Existing entries are changed only if you choose Replace."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:385
+msgid "Entry deleted. Export keeps a backup of everything else."
+msgstr ""
+
+#: src/ui/practice_view.zig:64
+msgid "Exercise:"
+msgstr ""
+
+#: src/ui/main.zig:95
+msgid "Explorer"
+msgstr ""
+
+#: src/ui/transcript_view.zig:412
+msgid "Export CSV"
+msgstr ""
+
+#: src/ui/transcript_view.zig:80
+msgid "Export CSV (text, ipa, reio, note)"
+msgstr ""
+
+#: src/ui/transcript_view.zig:80
+msgid "Export CSV…"
+msgstr ""
+
+#: src/ui/transcript_view.zig:407
+msgid "Export PDF"
+msgstr ""
+
+#: src/ui/transcript_view.zig:81
+msgid "Export PDF…"
+msgstr ""
+
+#: src/ui/transcript_view.zig:81
+msgid "Export a PDF with the RE_iO font embedded"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:404
+msgid "Export dictionary"
+msgstr ""
+
+#: src/ui/transcript_view.zig:79 src/ui/transcript_view.zig:402
+msgid "Export plain text"
+msgstr ""
+
+#: src/ui/transcript_view.zig:79
+msgid "Export text…"
+msgstr ""
+
+#: src/ui/transcript_view.zig:522
+msgid "Exported CSV. Glyphs are private-use characters: they display only with the RE_iO Script font."
+msgstr ""
+
+#: src/ui/transcript_view.zig:494
+msgid "Exported PDF (RE_iO Script font embedded; only the glyphs used are stored)."
+msgstr ""
+
+#: src/ui/transcript_view.zig:522
+msgid "Exported text. Glyphs are private-use characters: they display only with the RE_iO Script font."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:439
+msgid "Exported {n} entries."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:68
+msgid "Export…"
+msgstr ""
+
+#: src/ui/audio_view.zig:558
+msgid "File chosen."
+msgstr ""
+
+#: src/ui/transcript_view.zig:102
+msgid "Find next"
+msgstr ""
+
+#: src/ui/audio_view.zig:374
+msgid "Finished playing."
+msgstr ""
+
+#: src/ui/charmap_view.zig:58
+msgid "Font file to install: {path}"
+msgstr ""
+
+#: src/ui/charmap_view.zig:60
+msgid "Font file: in the \"fonts\" folder of the download, or from the link below."
+msgstr ""
+
+#: src/ui/transcript_view.zig:316
+msgid "Found in segment {seg}, {track}."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:92
+msgid "Gloss"
+msgstr ""
+
+#: src/ui/charmap_view.zig:95
+msgid "Glyphs of the RE_iO Script font"
+msgstr ""
+
+#: src/ui/atlas_view.zig:45
+msgid "Grid of sounds by manner (rows) and place family (columns), counted from the loaded dataset's own fields. The numbers are counts, not a phonetic chart. Choose a cell to list its sounds; the list below is the same information as text."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:89
+msgid "Headword"
+msgstr ""
+
+#: src/ui/transcript_view.zig:25
+msgid "IPA"
+msgstr ""
+
+#: src/ui/practice_view.zig:65
+msgid "Identify the glyph"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:483 src/ui/dictionary_view.zig:489
+msgid "Import cancelled. Nothing was changed."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:401 src/ui/dictionary_view.zig:468
+msgid "Import dictionary"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:67
+msgid "Import entries from a dictionary file; you see a preview first"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:497
+msgid "Import stopped early: {err}. Entries already added were kept."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:373
+msgid "Imported entries are read-only. Use Copy to new."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:285
+msgid "Imported entry: read-only. Use Copy to new to make your own editable version."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:504
+msgid "Imported: {added} added, {replaced} replaced, {skipped} skipped.{note}"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:67
+msgid "Import…"
+msgstr ""
+
+#: src/ui/transcript_view.zig:87
+msgid "Insert an empty segment after the current one"
+msgstr ""
+
+#: src/ui/transcript_view.zig:94
+msgid "Insert codes"
+msgstr ""
+
+#: src/ui/transcript_view.zig:89
+msgid "Insert selected sound"
+msgstr ""
+
+#: src/ui/transcript_view.zig:89
+msgid "Insert the sound selected in the Explorer into the current RE_iO cell"
+msgstr ""
+
+#: src/ui/transcript_view.zig:271
+msgid "Inserted the selected sound."
+msgstr ""
+
+#: src/ui/transcript_view.zig:283
+msgid "Inserted."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:470
+msgid "Keep both on conflict"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:99
+msgid "Keep the form's contents but save them as a new entry of your own"
+msgstr ""
+
+#: src/ui/transcript_view.zig:287
+msgid "Kept as typed (not a typing code in this dataset):"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:360
+msgid "Kept in this window only: the stored file is protected (see above); use Export."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:90
+msgid "Language (your own tag, e.g. the language name)"
+msgstr ""
+
+#: src/ui/audio_view.zig:153
+msgid "Licence address (optional)"
+msgstr ""
+
+#: src/ui/audio_view.zig:152
+msgid "Licence, e.g. CC0-1.0 or CC-BY-SA-4.0 (required)"
+msgstr ""
+
+#: src/ui/audio_view.zig:313
+msgid "Licence: {licence}{url}\n"
+msgstr ""
+
+#: src/ui/audio_view.zig:103
+msgid "Link the next recording to the sound selected in the Explorer"
+msgstr ""
+
+#: src/ui/audio_view.zig:316
+msgid "Linked to sound {sound}: {review} (a claim by whoever added the clip; the link is not reviewed)\n"
+msgstr ""
+
+#: src/ui/audio_view.zig:307
+msgid "Made: {created}\n"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:96 src/ui/transcript_view.zig:75
+msgid "New"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:301
+msgid "New entry."
+msgstr ""
+
+#: src/ui/practice_view.zig:71
+msgid "New question"
+msgstr ""
+
+#: src/ui/transcript_view.zig:339
+msgid "New transcript."
+msgstr ""
+
+#: src/ui/atlas_view.zig:71 src/ui/atlas_view.zig:113
+msgid "No cell chosen."
+msgstr ""
+
+#: src/ui/audio_view.zig:283
+msgid "No clips yet. Press Record to make one, or add a clip made by someone else below."
+msgstr ""
+
+#: src/ui/main.zig:138
+msgid "No dataset loaded. {problem}\nGive a CSV file as an argument or set dataset.path in the configuration file (see reio-studio-config(5))."
+msgstr ""
+
+#: src/ui/audio_view.zig:144 src/ui/audio_view.zig:599
+msgid "No file chosen."
+msgstr ""
+
+#: src/ui/audio_view.zig:224
+msgid "No folder for recordings could be found (no home directory), so recording is off. Set audio.recordings_dir in the configuration file."
+msgstr ""
+
+#: src/ui/charmap_view.zig:186
+msgid "No glyph matches this search."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:162
+msgid "No home directory found: changes cannot be stored. Use Export to keep them."
+msgstr ""
+
+#: src/ui/audio_view.zig:394
+msgid "No microphone could be opened. Check that one is connected, that this program is allowed to use it, and that the sound system (PulseAudio, PipeWire or ALSA on Linux; the Windows microphone privacy setting) is running. Nothing was recorded."
+msgstr ""
+
+#: src/ui/audio_view.zig:470
+msgid "No sound output could be opened, so nothing was played. Check the sound system and the output device."
+msgstr ""
+
+#: src/ui/browser.zig:75
+msgid "Not attested"
+msgstr ""
+
+#: src/ui/practice_view.zig:154
+msgid "Not enough sounds in the loaded table for this exercise (at least 4 are needed; fewer if you chose attested only)."
+msgstr ""
+
+#: src/ui/transcript_view.zig:485
+msgid "Not exported: a font was refused (not a usable TrueType font, or it forbids embedding)."
+msgstr ""
+
+#: src/ui/transcript_view.zig:469
+msgid "Not exported: cannot read the PDF font {path}: {err}."
+msgstr ""
+
+#: src/ui/transcript_view.zig:483
+msgid "Not exported: segment {seg}, {track} contains {cp}, which no available PDF font can draw. Set pdf.font in the configuration file (see reio-studio-config(5)) to a TrueType font that covers it. Nothing was changed or dropped."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:436 src/ui/transcript_view.zig:492 src/ui/transcript_view.zig:520
+msgid "Not exported: {err} ({path})."
+msgstr ""
+
+#: src/ui/transcript_view.zig:486
+msgid "Not exported: {err}."
+msgstr ""
+
+#: src/ui/transcript_view.zig:317
+msgid "Not found."
+msgstr ""
+
+#: src/ui/audio_view.zig:462
+msgid "Not played: {reason}."
+msgstr ""
+
+#: src/ui/practice_view.zig:215
+msgid "Not quite. Try again, or press Show answer."
+msgstr ""
+
+#: src/ui/audio_view.zig:107 src/ui/audio_view.zig:425
+msgid "Not recording."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:375
+msgid "Not saved."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:370
+msgid "Not saved: a field contains a NUL character."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:371
+msgid "Not saved: a field is not valid UTF-8."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:367
+msgid "Not saved: a field is too long."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:369
+msgid "Not saved: a pronunciation line has no text after the colon."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:372
+msgid "Not saved: an entry with this headword and language already exists. Nothing was overwritten."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:374
+msgid "Not saved: the dictionary is full."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:365
+msgid "Not saved: the headword is empty."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:366
+msgid "Not saved: the language is empty."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:368
+msgid "Not saved: too many pronunciations (at most 32)."
+msgstr ""
+
+#: src/ui/transcript_view.zig:503
+msgid "Not saved: {err} ({path}). Your work is still open and any existing file is unchanged."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:196
+msgid "Not stored: {err} ({path}). The entry is still in this window; use Export to keep it."
+msgstr ""
+
+#: src/ui/transcript_view.zig:27
+msgid "Note"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:93
+msgid "Notes"
+msgstr ""
+
+#: src/ui/audio_view.zig:317
+msgid "Notes: {notes}\n"
+msgstr ""
+
+#: src/ui/audio_view.zig:430
+msgid "Nothing was captured, so nothing was saved."
+msgstr ""
+
+#: src/app/i18n.zig:465
+msgid "Open"
+msgstr ""
+
+#: src/ui/transcript_view.zig:76
+msgid "Open a transcript project (.json)"
+msgstr ""
+
+#: src/ui/transcript_view.zig:393
+msgid "Open transcript"
+msgstr ""
+
+#: src/ui/transcript_view.zig:552
+msgid "Opened."
+msgstr ""
+
+#: src/ui/transcript_view.zig:551
+msgid "Opened. Warning: this project was made against a different dataset revision ({source}, checksum differs or is unknown); glyph meanings may differ."
+msgstr ""
+
+#: src/ui/transcript_view.zig:76
+msgid "Open…"
+msgstr ""
+
+#: src/ui/browser.zig:268
+msgid "Other manner"
+msgstr ""
+
+#: src/ui/browser.zig:268
+msgid "Other place"
+msgstr ""
+
+#: src/ui/browser.zig:268
+msgid "Other voicing"
+msgstr ""
+
+#: src/ui/atlas_view.zig:102
+msgid "Out of memory while building the grid."
+msgstr ""
+
+#: src/ui/transcript_view.zig:163
+msgid "Out of memory while building the view."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:432 src/ui/transcript_view.zig:516
+msgid "Out of memory while exporting."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:453
+msgid "Out of memory while preparing the import."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:189
+msgid "Out of memory while saving the dictionary."
+msgstr ""
+
+#: src/ui/transcript_view.zig:499
+msgid "Out of memory while saving."
+msgstr ""
+
+#: src/ui/charmap_view.zig:162
+msgid "Out of memory while searching."
+msgstr ""
+
+#: src/ui/atlas_view.zig:163 src/ui/practice_view.zig:156 src/ui/transcript_view.zig:277 src/ui/transcript_view.zig:279
+msgid "Out of memory."
+msgstr ""
+
+#: src/ui/audio_view.zig:143
+msgid "Pick a 16-bit PCM WAV file"
+msgstr ""
+
+#: src/ui/browser.zig:117
+msgid "Pin for comparison"
+msgstr ""
+
+#: src/ui/audio_view.zig:129
+msgid "Play the selected clip"
+msgstr ""
+
+#: src/ui/audio_view.zig:472
+msgid "Playing…"
+msgstr ""
+
+#: src/ui/main.zig:109
+msgid "Practice"
+msgstr ""
+
+#: src/ui/practice_view.zig:58
+msgid "Practice checks your recall of the loaded table's labels (place, manner, voicing, glyph, typing code). The table is an unreviewed upstream draft, so this is not a test of reviewed phonetics. There is no audio and no pronunciation scoring."
+msgstr ""
+
+#: src/ui/practice_view.zig:243
+msgid "Press New question first."
+msgstr ""
+
+#: src/ui/practice_view.zig:112
+msgid "Press New question to start."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:344
+msgid "Pronunciation line {n} must look like \"ipa: …\", \"reio: …\" or \"other: …\". Nothing was saved."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:91
+msgid "Pronunciations, one per line as \"ipa: …\", \"reio: …\" or \"other: …\""
+msgstr ""
+
+#: src/ui/transcript_view.zig:26
+msgid "RE_iO"
+msgstr ""
+
+#: src/ui/transcript_view.zig:191
+msgid "RE_iO Studio: {name}{dirty}"
+msgstr ""
+
+#: src/ui/audio_view.zig:405
+msgid "Recording - RE_iO Studio"
+msgstr ""
+
+#: src/ui/audio_view.zig:406
+msgid "Recording started."
+msgstr ""
+
+#: src/ui/transcript_view.zig:83 src/ui/transcript_view.zig:83
+msgid "Redo"
+msgstr ""
+
+#: src/ui/transcript_view.zig:225
+msgid "Redo failed (out of memory)."
+msgstr ""
+
+#: src/ui/audio_view.zig:232
+msgid "Reference clips are only ever played from the library you add them to, each with its author, source and licence; this program ships none. Recording starts only when you press Record and stops when you press Stop. Recordings are saved as WAV files in {dir} (change it with audio.recordings_dir in the configuration file). Nothing is uploaded, and the program does not analyse or score what you record."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:470
+msgid "Replace conflicting"
+msgstr ""
+
+#: src/ui/transcript_view.zig:77
+msgid "Save"
+msgstr ""
+
+#: src/ui/transcript_view.zig:78
+msgid "Save As…"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:97
+msgid "Save entry"
+msgstr ""
+
+#: src/ui/transcript_view.zig:77
+msgid "Save the project"
+msgstr ""
+
+#: src/ui/transcript_view.zig:397
+msgid "Save transcript"
+msgstr ""
+
+#: src/ui/transcript_view.zig:78
+msgid "Save under a new name"
+msgstr ""
+
+#: src/ui/audio_view.zig:446
+msgid "Saved {id} ({seconds} s){linked}."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:360 src/ui/transcript_view.zig:512
+msgid "Saved."
+msgstr ""
+
+#: src/ui/charmap_view.zig:76
+msgid "Search by place, manner, voicing, typing code (for example a111) or code point (for example U+E000)"
+msgstr ""
+
+#: src/ui/transcript_view.zig:241
+msgid "Segment deleted. Undo restores it."
+msgstr ""
+
+#: src/ui/audio_view.zig:134 src/ui/audio_view.zig:282
+msgid "Select a clip to see where it comes from."
+msgstr ""
+
+#: src/ui/charmap_view.zig:107 src/ui/charmap_view.zig:201
+msgid "Select a glyph to see its properties."
+msgstr ""
+
+#: src/ui/transcript_view.zig:266
+msgid "Select a sound in the Explorer first."
+msgstr ""
+
+#: src/ui/browser.zig:105 src/ui/browser.zig:226
+msgid "Select a sound to see its properties."
+msgstr ""
+
+#: src/ui/atlas_view.zig:81
+msgid "Select a sound to see what is known and what is missing."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:380
+msgid "Select one of your entries first."
+msgstr ""
+
+#: src/ui/transcript_view.zig:102
+msgid "Select the next cell containing the text"
+msgstr ""
+
+#: src/ui/audio_view.zig:148
+msgid "Short id (lower-case letters, digits, . _ -)"
+msgstr ""
+
+#: src/ui/practice_view.zig:107
+msgid "Show answer"
+msgstr ""
+
+#: src/ui/charmap_view.zig:185
+msgid "Showing {shown} of {total} glyphs"
+msgstr ""
+
+#: src/ui/browser.zig:152
+msgid "Showing {shown} of {total} sounds"
+msgstr ""
+
+#: src/ui/practice_view.zig:173
+msgid "Sound B: {glyph}"
+msgstr ""
+
+#: src/ui/audio_view.zig:155
+msgid "Sound it shows, as U+XXXX in upper case (optional; your claim, kept as not reviewed)"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:94
+msgid "Source (where this entry comes from)"
+msgstr ""
+
+#: src/ui/audio_view.zig:151
+msgid "Source address, https://… (required)"
+msgstr ""
+
+#: src/ui/audio_view.zig:309
+msgid "Source: {url}\n"
+msgstr ""
+
+#: src/ui/transcript_view.zig:75
+msgid "Start an empty transcript"
+msgstr ""
+
+#: src/ui/audio_view.zig:101
+msgid "Start recording from the default microphone"
+msgstr ""
+
+#: src/ui/audio_view.zig:130
+msgid "Stop playback"
+msgstr ""
+
+#: src/ui/audio_view.zig:102
+msgid "Stop recording and save the recording"
+msgstr ""
+
+#: src/ui/audio_view.zig:480
+msgid "Stopped."
+msgstr ""
+
+#: src/ui/transcript_view.zig:24
+msgid "Text"
+msgstr ""
+
+#: src/ui/transcript_view.zig:206
+msgid "That cell is too long (limit 64 KiB); the change was not kept."
+msgstr ""
+
+#: src/ui/audio_view.zig:553
+msgid "That file could not be read (it may be missing, unreadable or over 8 MiB)."
+msgstr ""
+
+#: src/ui/audio_view.zig:589
+msgid "That file is not a 16-bit PCM WAV file this program can read (mono or stereo, 8 to 96 kHz)."
+msgstr ""
+
+#: src/ui/audio_view.zig:549 src/ui/dictionary_view.zig:421 src/ui/transcript_view.zig:431
+msgid "That location has no local path."
+msgstr ""
+
+#: src/ui/charmap_view.zig:296
+msgid "The Copy box is empty."
+msgstr ""
+
+#: src/ui/charmap_view.zig:71
+msgid "The RE_iO Script font and data (upstream project, MIT licence)"
+msgstr ""
+
+#: src/ui/audio_view.zig:584
+msgid "The author (or speaker) is required."
+msgstr ""
+
+#: src/ui/transcript_view.zig:207
+msgid "The change could not be recorded."
+msgstr ""
+
+#: src/ui/audio_view.zig:489
+msgid "The clip and its file are removed from the library and cannot be restored."
+msgstr ""
+
+#: src/ui/audio_view.zig:592
+msgid "The clip could not be added."
+msgstr ""
+
+#: src/ui/audio_view.zig:591
+msgid "The clip could not be written to the library folder."
+msgstr ""
+
+#: src/ui/audio_view.zig:229
+msgid "The clip library folder {dir} cannot be used ({err}: {msg}). It is not overwritten."
+msgstr ""
+
+#: src/ui/browser.zig:63
+msgid "The font \"{font}\" is not installed, so glyphs cannot be drawn; the text descriptions below are complete. Install your authorized copy of the font (for example into ~/.local/share/fonts, then run fc-cache -f) and restart."
+msgstr ""
+
+#: src/ui/audio_view.zig:567
+msgid "The id is too long."
+msgstr ""
+
+#: src/ui/audio_view.zig:582
+msgid "The id must be 1 to 64 characters: lower-case letters, digits, . _ -, not starting with a dot."
+msgstr ""
+
+#: src/ui/audio_view.zig:367
+msgid "The length limit was reached, so recording stopped and was saved. Raise audio.max_recording_seconds in the configuration file for longer takes."
+msgstr ""
+
+#: src/ui/audio_view.zig:587
+msgid "The licence is required: a clip without a stated licence is not added."
+msgstr ""
+
+#: src/ui/practice_view.zig:155
+msgid "The loaded table has no pair of sounds differing in exactly one property."
+msgstr ""
+
+#: src/ui/audio_view.zig:441
+msgid "The recording could not be saved ({err}). It is lost."
+msgstr ""
+
+#: src/ui/audio_view.zig:588
+msgid "The sound must look like U+E000 (upper-case hex), or be left empty."
+msgstr ""
+
+#: src/ui/audio_view.zig:585
+msgid "The source address is required."
+msgstr ""
+
+#: src/ui/audio_view.zig:586
+msgid "The source address must start with https:// or http://."
+msgstr ""
+
+#: src/ui/audio_view.zig:315
+msgid "The source calls it: {label}\n"
+msgstr ""
+
+#: src/ui/audio_view.zig:154
+msgid "The source's own label for the sound, e.g. its IPA name (optional)"
+msgstr ""
+
+#: src/ui/transcript_view.zig:353
+msgid "The transcript has changes that were not saved. Choose Cancel, then Save, to keep them."
+msgstr ""
+
+#: src/ui/audio_view.zig:562
+msgid "There is no clip library folder, so nothing can be added."
+msgstr ""
+
+#: src/ui/audio_view.zig:434
+msgid "There is no recordings folder, so the recording could not be saved."
+msgstr ""
+
+#: src/ui/practice_view.zig:202
+msgid "This session: {shown} question(s) shown, {solved} solved at the first try. Counts are not saved."
+msgstr ""
+
+#: src/ui/audio_view.zig:149
+msgid "Title (optional)"
+msgstr ""
+
+#: src/ui/charmap_view.zig:63
+msgid "To see pasted glyphs in other programs (Word, Notepad, a browser) the RE_iO Script font must be installed on this computer; this program draws them with its own copy and does not install anything. Windows: right-click the font file, then Install. Linux: copy it to ~/.local/share/fonts and run fc-cache -f."
+msgstr ""
+
+#: src/ui/transcript_view.zig:231
+msgid "Too many segments."
+msgstr ""
+
+#: src/ui/transcript_view.zig:111
+msgid "Tracks are your own input; nothing is converted between them automatically."
+msgstr ""
+
+#: src/ui/main.zig:96
+msgid "Transcription"
+msgstr ""
+
+#: src/ui/practice_view.zig:230
+msgid "Type a typing code first."
+msgstr ""
+
+#: src/ui/practice_view.zig:192
+msgid "Type the code and press Check or Enter. You can try again if it is wrong."
+msgstr ""
+
+#: src/ui/practice_view.zig:65
+msgid "Type the typing code"
+msgstr ""
+
+#: src/ui/transcript_view.zig:82
+msgid "Undo"
+msgstr ""
+
+#: src/ui/transcript_view.zig:221
+msgid "Undo failed (out of memory)."
+msgstr ""
+
+#: src/ui/transcript_view.zig:82
+msgid "Undo the last change"
+msgstr ""
+
+#: src/ui/browser.zig:118
+msgid "Unpin"
+msgstr ""
+
+#: src/ui/atlas_view.zig:51
+msgid "Voicing label (upstream, unconfirmed):"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:68
+msgid "Write every entry to a dictionary file (a backup)"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:285
+msgid "Your entry."
+msgstr ""
+
+#: src/ui/audio_view.zig:306
+msgid "Your recording"
+msgstr ""
+
+#: src/ui/audio_view.zig:222
+msgid "Your recordings folder {dir} cannot be used ({err}: {msg}). Recording is off; it is not overwritten."
+msgstr ""
+
+#: src/ui/transcript_view.zig:291
+msgid "and {n} more"
+msgstr ""
+
+#: src/ui/browser.zig:249
+msgid "attested flag"
+msgstr ""
+
+#: src/ui/main.zig:310
+msgid "bundled RE_iO Script data (upstream v0.0.4)"
+msgstr ""
+
+#: src/app/i18n.zig:466 src/app/i18n.zig:467
+msgid "file"
+msgid_plural "files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/transcript_view.zig:99
+msgid "find in all tracks"
+msgstr ""
+
+#: src/ui/audio_view.zig:275
+msgid "from {author}  ·  {title}  ·  {licence}"
+msgstr ""
+
+#: src/ui/browser.zig:249
+msgid "manner"
+msgstr ""
+
+#: src/ui/atlas_view.zig:206
+msgid "marked attested by upstream (an assertion in the data, not verified here)"
+msgstr ""
+
+#: src/ui/audio_view.zig:316
+msgid "marked reviewed"
+msgstr ""
+
+#: src/ui/browser.zig:218
+msgid "no"
+msgstr ""
+
+#: src/ui/browser.zig:273
+msgid "none in this dataset"
+msgstr ""
+
+#: src/ui/atlas_view.zig:206
+msgid "not marked attested by upstream"
+msgstr ""
+
+#: src/ui/audio_view.zig:316
+msgid "not reviewed"
+msgstr ""
+
+#: src/ui/browser.zig:249
+msgid "place"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:64
+msgid "search headword, language, pronunciation, gloss, notes, source"
+msgstr ""
+
+#: src/ui/charmap_view.zig:297
+msgid "the Copy box text"
+msgstr ""
+
+#: src/ui/charmap_view.zig:273
+msgid "the character"
+msgstr ""
+
+#: src/ui/charmap_view.zig:279
+msgid "the code point"
+msgstr ""
+
+#: src/ui/audio_view.zig:523
+msgid "the entry was removed but its file could not be deleted; remove the file by hand"
+msgstr ""
+
+#: src/ui/audio_view.zig:465
+msgid "the file could not be read"
+msgstr ""
+
+#: src/ui/audio_view.zig:464
+msgid "the file is not a WAV file this program can read"
+msgstr ""
+
+#: src/ui/audio_view.zig:463
+msgid "the file no longer matches the checksum recorded when it was added, so it was not trusted"
+msgstr ""
+
+#: src/ui/audio_view.zig:523
+msgid "the library could not be updated, nothing was deleted"
+msgstr ""
+
+#: src/ui/charmap_view.zig:285
+msgid "the typing code"
+msgstr ""
+
+#: src/ui/practice_view.zig:97
+msgid "typing code, e.g. a111"
+msgstr ""
+
+#: src/ui/transcript_view.zig:91
+msgid "typing codes, e.g. a111 b111"
+msgstr ""
+
+#: src/ui/transcript_view.zig:190
+msgid "untitled"
+msgstr ""
+
+#: src/ui/browser.zig:249
+msgid "voicing"
+msgstr ""
+
+#: src/ui/browser.zig:218
+msgid "yes"
+msgstr ""
+
+#: src/ui/audio_view.zig:274
+msgid "your recording  ·  {title}  ·  {created}{linked}"
+msgstr ""
+
+#: src/ui/atlas_view.zig:182
+msgid "{cp}  {code}  {place}  {voicing}"
+msgstr ""
+
+#: src/ui/atlas_view.zig:182
+msgid "{cp}  {code}  {place}  {voicing}  [attested per upstream]"
+msgstr ""
+
+#: src/ui/browser.zig:87
+msgid "{cp}  {code}  {place} / {manner} / {voicing}"
+msgstr ""
+
+#: src/ui/browser.zig:87
+msgid "{cp}  {code}  {place} / {manner} / {voicing}  [attested]"
+msgstr ""
+
+#: src/ui/charmap_view.zig:239
+msgid "{cp}  ·  typing code {code}  ·  {place} / {manner} / {voicing} (voicing label from upstream, unconfirmed){attested}"
+msgstr ""
+
+#: src/ui/browser.zig:212
+msgid "{cp} | typing code {code} | place: {place} | manner: {manner} | voicing: {voicing} (upstream label, unconfirmed) | attested per upstream: {attested} | source file: {source}"
+msgstr ""
+
+#: src/ui/atlas_view.zig:199
+msgid "{cp} · typing code {code} · place: {place} · place family: {family} · manner: {manner} · voicing: {voicing} (upstream label, unconfirmed)\nSource attestation: {attestation}\nReview status: not reviewed (no reviewed data is bundled)\nArticulation description: not available (no reviewed text)\nDiagram: not available\nExamples: not available\nReference recordings: not available\nCitations: not available\nSelected for \"Insert selected sound\" in the Transcription tab."
+msgstr ""
+
+#: src/ui/browser.zig:272
+msgid "{dimension}, same other two: "
+msgstr ""
+
+#: src/ui/audio_view.zig:306
+msgid "{kind} · id {id} · file {file}\n"
+msgstr ""
+
+#: src/ui/atlas_view.zig:170
+msgid "{manner} · {family}: {count} sounds"
+msgstr ""
+
+#: src/ui/atlas_view.zig:138
+msgid "{manner} · {family}: {count} sounds, {attested} marked attested by upstream"
+msgstr ""
+
+#: src/app/i18n.zig:76
+msgid "{n} sounds in {place}"
+msgstr ""
+
+#: src/ui/dictionary_view.zig:177
+msgid "{path} is not a usable dictionary ({err}, entry {entry}). It will not be overwritten, so changes are not stored; use Export to keep them."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:449
+msgid "{path} is not a usable dictionary ({err}, entry {entry}). Nothing was imported."
+msgstr ""
+
+#: src/ui/transcript_view.zig:533
+msgid "{path} is not a usable transcript project ({err}). Nothing was changed."
+msgstr ""
+
+#: src/ui/dictionary_view.zig:230
+msgid "{shown} of {total} entries"
+msgstr ""
+
+#: src/ui/main.zig:176
+msgid "{source} rejected ({error}): record {record}, field '{field}': {message}"
+msgstr ""
+
+#: src/ui/browser.zig:59
+msgid "{source}: {total} sounds, {attested} marked attested by upstream (a source assertion, not verified). Voicing labels are upstream's unconfirmed inference. No IPA mappings are available."
+msgstr ""
+
+#: src/ui/audio_view.zig:102
+msgid "■ Stop and save"
+msgstr ""
+
+#: src/ui/audio_view.zig:130
+msgid "■ Stop playing"
+msgstr ""
+
+#: src/ui/audio_view.zig:129
+msgid "▶ Play"
+msgstr ""
+
+#: src/ui/audio_view.zig:360
+msgid "● RECORDING  {elapsed}  level {level}%  (stops by itself at {limit})"
+msgstr ""
+
+#: src/ui/audio_view.zig:101
+msgid "● Record"
+msgstr ""
+

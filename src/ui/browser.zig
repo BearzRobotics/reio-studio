@@ -9,6 +9,8 @@ const gtk = @import("gtk4");
 const pango = @import("pango1");
 const reio = @import("reio_core");
 const query = reio.query;
+const i18n = @import("i18n");
+const tr = i18n.tr;
 
 /// The upstream font family name (docs/data/upstream-reio-script.md). Its absence is reported,
 /// never papered over.
@@ -51,15 +53,14 @@ pub const Browser = struct {
         w.setMarginEnd(6);
 
         // Summary and honesty notes.
-        var buf: [768]u8 = undefined;
+        var buf: [1536]u8 = undefined;
         var attested: usize = 0;
         for (self.ds.sounds) |s| attested += @intFromBool(s.attested);
-        const summary = fmtZ(&buf, "{s}: {d} sounds, {d} marked attested by upstream (a source assertion, not verified). " ++
-            "Voicing labels are upstream's unconfirmed inference. No IPA mappings are available.", .{ self.source, self.ds.sounds.len, attested }) orelse "Dataset loaded.";
+        const summary = i18n.fmt(&buf, tr("{source}: {total} sounds, {attested} marked attested by upstream (a source assertion, not verified). Voicing labels are upstream's unconfirmed inference. No IPA mappings are available."), .{ .source = self.source, .total = self.ds.sounds.len, .attested = attested });
         root.append(label(summary).as(gtk.Widget));
         if (!self.font_present) {
-            root.append(label("The font \"" ++ font_family ++ "\" is not installed, so glyphs cannot be drawn; " ++
-                "the text descriptions below are complete. Install your authorized copy of the font (for example into ~/.local/share/fonts, then run fc-cache -f) and restart.").as(gtk.Widget));
+            var fb: [1024]u8 = undefined;
+            root.append(label(i18n.fmt(&fb, tr("The font \"{font}\" is not installed, so glyphs cannot be drawn; the text descriptions below are complete. Install your authorized copy of the font (for example into ~/.local/share/fonts, then run fc-cache -f) and restart."), .{ .font = font_family })).as(gtk.Widget));
         }
 
         // Search and filters.
@@ -68,10 +69,10 @@ pub const Browser = struct {
         search.as(gtk.Widget).setHexpand(1);
         _ = gtk.SearchEntry.signals.search_changed.connect(search, *Browser, &onSearch, self, .{});
         bar.append(search.as(gtk.Widget));
-        try self.addDropDown(arena, bar, "Any place", self.place_values, "place");
-        try self.addDropDown(arena, bar, "Any manner", self.manner_values, "manner");
-        try self.addDropDown(arena, bar, "Any voicing", self.voicing_values, "voicing");
-        const att = gtk.DropDown.newFromStrings(@ptrCast(&[_]?[*:0]const u8{ "All sounds", "Attested only", "Not attested", null }));
+        try self.addDropDown(arena, bar, tr("Any place"), self.place_values, "place");
+        try self.addDropDown(arena, bar, tr("Any manner"), self.manner_values, "manner");
+        try self.addDropDown(arena, bar, tr("Any voicing"), self.voicing_values, "voicing");
+        const att = gtk.DropDown.newFromStrings(@ptrCast(&[_]?[*:0]const u8{ tr("All sounds").ptr, tr("Attested only").ptr, tr("Not attested").ptr, null }));
         _ = gobject.Object.signals.notify.connect(att, *Browser, &onAttested, self, .{ .detail = "selected" });
         bar.append(att.as(gtk.Widget));
         root.append(bar.as(gtk.Widget));
@@ -81,10 +82,10 @@ pub const Browser = struct {
         self.list.setSelectionMode(.browse);
         self.list.setFilterFunc(&filterRow, self, null);
         for (self.ds.sounds) |s| {
-            var rb: [512]u8 = undefined;
-            const text = fmtZ(&rb, "U+{X:0>4}  {s}  {s} / {s} / {s}{s}", .{
-                s.codepoint, s.typing_code, s.place_name, s.manner, s.voicing, if (s.attested) "  [attested]" else "",
-            }) orelse "(label too long)";
+            var rb: [1024]u8 = undefined;
+            var cb: [16]u8 = undefined;
+            const tmpl = if (s.attested) tr("{cp}  {code}  {place} / {manner} / {voicing}  [attested]") else tr("{cp}  {code}  {place} / {manner} / {voicing}");
+            const text = i18n.fmt(&rb, tmpl, .{ .cp = cpStr(&cb, s.codepoint), .code = s.typing_code, .place = s.place_name, .manner = s.manner, .voicing = s.voicing });
             const l = label(text);
             self.list.append(l.as(gtk.Widget));
         }
@@ -101,7 +102,7 @@ pub const Browser = struct {
         self.glyph = gtk.Label.new(null);
         self.glyph.setXalign(0);
         root.append(self.glyph.as(gtk.Widget));
-        self.detail = label("Select a sound to see its properties.");
+        self.detail = label(tr("Select a sound to see its properties."));
         self.detail.setSelectable(1);
         root.append(self.detail.as(gtk.Widget));
         self.pin_status = label("");
@@ -111,10 +112,10 @@ pub const Browser = struct {
         root.append(self.related.as(gtk.Widget));
 
         const buttons = gtk.Box.new(.horizontal, 6);
-        addButton(buttons, "Copy glyph", &onCopyGlyph, self);
-        addButton(buttons, "Copy description", &onCopyDescription, self);
-        addButton(buttons, "Pin for comparison", &onPin, self);
-        addButton(buttons, "Unpin", &onUnpin, self);
+        addButton(buttons, tr("Copy glyph"), &onCopyGlyph, self);
+        addButton(buttons, tr("Copy description"), &onCopyDescription, self);
+        addButton(buttons, tr("Pin for comparison"), &onPin, self);
+        addButton(buttons, tr("Unpin"), &onUnpin, self);
         root.append(buttons.as(gtk.Widget));
 
         self.refreshCount();
@@ -147,8 +148,8 @@ pub const Browser = struct {
     fn refreshCount(self: *Browser) void {
         var n: usize = 0;
         for (self.ds.sounds) |s| n += @intFromBool(query.matches(s, self.filter));
-        var buf: [64]u8 = undefined;
-        self.count.setText(fmtZ(&buf, "Showing {d} of {d} sounds", .{ n, self.ds.sounds.len }) orelse "");
+        var buf: [256]u8 = undefined;
+        self.count.setText(i18n.fmt(&buf, tr("Showing {shown} of {total} sounds"), .{ .shown = n, .total = self.ds.sounds.len }).ptr);
     }
 
     fn filterRow(row: *gtk.ListBoxRow, data: ?*anyopaque) callconv(.c) c_int {
@@ -207,17 +208,22 @@ pub const Browser = struct {
     }
 
     fn describe(self: *const Browser, buf: []u8, s: reio.dataset.Sound) []const u8 {
-        return std.fmt.bufPrint(buf, "U+{X:0>4} | typing code {s} | place: {s} | manner: {s} | voicing: {s} (upstream label, unconfirmed) | " ++
-            "attested per upstream: {s} | source file: {s}", .{
-            s.codepoint,                     s.typing_code, s.place_name, s.manner, s.voicing,
-            if (s.attested) "yes" else "no", self.source,
-        }) catch "(description too long)";
+        var cb: [16]u8 = undefined;
+        return i18n.fmt(buf, tr("{cp} | typing code {code} | place: {place} | manner: {manner} | voicing: {voicing} (upstream label, unconfirmed) | attested per upstream: {attested} | source file: {source}"), .{
+            .cp = cpStr(&cb, s.codepoint),
+            .code = s.typing_code,
+            .place = s.place_name,
+            .manner = s.manner,
+            .voicing = s.voicing,
+            .attested = if (s.attested) tr("yes") else tr("no"),
+            .source = self.source,
+        });
     }
 
     fn showDetail(self: *Browser) void {
         const sel = self.selected orelse {
             self.glyph.setText("");
-            self.detail.setText("Select a sound to see its properties.");
+            self.detail.setText(tr("Select a sound to see its properties.").ptr);
             self.pin_status.setText("");
             self.related.setText("");
             return;
@@ -228,48 +234,54 @@ pub const Browser = struct {
             var u: [4]u8 = undefined;
             const n = std.unicode.utf8Encode(s.codepoint, &u) catch 0;
             self.glyph.setMarkup(fmtZ(&gb, "<span font_family=\"" ++ font_family ++ "\" size=\"300%\">{s}</span>", .{u[0..n]}) orelse "");
-        } else self.glyph.setText("(glyph unavailable: font not installed)");
+        } else self.glyph.setText(tr("(glyph unavailable: font not installed)").ptr);
 
-        var db: [1024]u8 = undefined;
-        var zb: [1100]u8 = undefined;
+        var db: [2048]u8 = undefined;
+        var zb: [2200]u8 = undefined;
         self.detail.setText(fmtZ(&zb, "{s}", .{self.describe(&db, s)}) orelse "");
 
         self.showRelated(sel);
 
         if (self.pinned) |p| {
             const d = query.compare(self.ds.sounds[p], s);
-            var names: [96]u8 = undefined;
+            var names: [256]u8 = undefined;
             var w: std.Io.Writer = .fixed(&names);
-            inline for (.{ .{ d.place, "place" }, .{ d.manner, "manner" }, .{ d.voicing, "voicing" }, .{ d.attested, "attested flag" } }) |item| {
+            inline for (.{ .{ d.place, tr("place") }, .{ d.manner, tr("manner") }, .{ d.voicing, tr("voicing") }, .{ d.attested, tr("attested flag") } }) |item| {
                 if (item[0]) w.print("{s}{s}", .{ if (w.end > 0) ", " else "", item[1] }) catch {};
             }
-            var pb: [512]u8 = undefined;
+            var pb: [1024]u8 = undefined;
+            var cb: [16]u8 = undefined;
+            const cp = cpStr(&cb, self.ds.sounds[p].codepoint);
             const t = if (!d.any())
-                fmtZ(&pb, "Compared with pinned U+{X:0>4}: no differences in place, manner, voicing or attested flag.", .{self.ds.sounds[p].codepoint})
+                i18n.fmt(&pb, tr("Compared with pinned {cp}: no differences in place, manner, voicing or attested flag."), .{ .cp = cp })
             else
-                fmtZ(&pb, "Compared with pinned U+{X:0>4}: differs in {s}.", .{ self.ds.sounds[p].codepoint, w.buffered() });
-            self.pin_status.setText(t orelse "");
+                i18n.fmt(&pb, tr("Compared with pinned {cp}: differs in {dims}."), .{ .cp = cp, .dims = w.buffered() });
+            self.pin_status.setText(t.ptr);
         } else self.pin_status.setText("");
     }
 
     /// One line per dimension: sounds sharing the other two dimensions. Says "none" or lists several
     /// (at most 6) instead of choosing one.
     fn showRelated(self: *Browser, sel: u32) void {
-        var out: [1536]u8 = undefined;
+        var out: [3072]u8 = undefined;
         var w: std.Io.Writer = .fixed(&out);
-        inline for (.{ .{ query.Dimension.place, "Other place" }, .{ query.Dimension.manner, "Other manner" }, .{ query.Dimension.voicing, "Other voicing" } }) |item| {
+        inline for (.{ .{ query.Dimension.place, tr("Other place") }, .{ query.Dimension.manner, tr("Other manner") }, .{ query.Dimension.voicing, tr("Other voicing") } }) |item| {
             const rel = query.related(self.gpa, self.ds, sel, item[0]) catch &.{};
             defer if (rel.len > 0) self.gpa.free(rel);
-            w.print("{s}, same other two: ", .{item[1]}) catch {};
-            if (rel.len == 0) w.writeAll("none in this dataset") catch {};
+            var hb: [256]u8 = undefined;
+            w.writeAll(i18n.fmt(&hb, tr("{dimension}, same other two: "), .{ .dimension = item[1] })) catch {};
+            if (rel.len == 0) w.writeAll(tr("none in this dataset")) catch {};
             for (rel[0..@min(rel.len, 6)], 0..) |ri, k| {
                 const r = self.ds.sounds[ri];
                 w.print("{s}U+{X:0>4} {s} ({s})", .{ if (k > 0) "; " else "", r.codepoint, r.typing_code, query.dimensionValue(r, item[0]) }) catch {};
             }
-            if (rel.len > 6) w.print("; and {d} more", .{rel.len - 6}) catch {};
+            if (rel.len > 6) {
+                var mb: [128]u8 = undefined;
+                w.writeAll(i18n.fmt(&mb, tr("; and {count} more"), .{ .count = rel.len - 6 })) catch {};
+            }
             w.writeAll("\n") catch {};
         }
-        var z: [1600]u8 = undefined;
+        var z: [3200]u8 = undefined;
         self.related.setText(fmtZ(&z, "{s}", .{w.buffered()}) orelse "");
     }
 
@@ -291,8 +303,8 @@ pub const Browser = struct {
 
     fn onCopyDescription(btn: *gtk.Button, self: *Browser) callconv(.c) void {
         const sel = self.selected orelse return;
-        var db: [1024]u8 = undefined;
-        var zb: [1100]u8 = undefined;
+        var db: [2048]u8 = undefined;
+        var zb: [2200]u8 = undefined;
         const z = fmtZ(&zb, "{s}", .{self.describe(&db, self.ds.sounds[sel])}) orelse return;
         btn.as(gtk.Widget).getClipboard().setText(z.ptr);
     }
@@ -315,6 +327,11 @@ fn addButton(box: *gtk.Box, text: [:0]const u8, cb: *const fn (*gtk.Button, *Bro
     const b = gtk.Button.newWithLabel(text.ptr);
     _ = gtk.Button.signals.clicked.connect(b, *Browser, cb, self, .{});
     box.append(b.as(gtk.Widget));
+}
+
+/// `U+E000` style text for a codepoint; not translated.
+fn cpStr(buf: []u8, cp: anytype) []const u8 {
+    return std.fmt.bufPrint(buf, "U+{X:0>4}", .{cp}) catch "";
 }
 
 fn fmtZ(buf: []u8, comptime f: []const u8, args: anytype) ?[:0]const u8 {

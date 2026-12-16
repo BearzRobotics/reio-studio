@@ -125,7 +125,7 @@ Use another glyph table (a path with spaces, quoted):
 
 Check the version in a script, with no display:
 
-    reio-studio --version        # prints: reio-studio 0.0.2
+    reio-studio --version        # prints: reio-studio 0.0.3
 
 Use a table with a name that starts with a dash:
 
@@ -216,4 +216,4 @@ Source: no public repository or issue tracker is configured for this program yet
 
 # VERSION
 
-This manual describes reio-studio 0.0.2 as of 2026-12-15 (the version string printed by `--version`; 0.0.1 and 0.0.2 are pre-releases).
+This manual describes reio-studio 0.0.3 as of 2026-12-15 (the version string printed by `--version`; 0.0.1 to 0.0.3 are pre-releases).

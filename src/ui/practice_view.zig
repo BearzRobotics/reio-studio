@@ -10,6 +10,8 @@ const gobject = @import("gobject2");
 const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const Browser = @import("browser.zig").Browser;
+const i18n = @import("i18n");
+const tr = i18n.tr;
 const practice = reio.practice;
 
 const font_family = "RE_iO Script";
@@ -53,20 +55,20 @@ pub const PracticeView = struct {
         rw.setMarginStart(6);
         rw.setMarginEnd(6);
 
-        const note = gtk.Label.new("Practice checks your recall of the loaded table's labels (place, manner, voicing, glyph, typing code). The table is an unreviewed upstream draft, so this is not a test of reviewed phonetics. There is no audio and no pronunciation scoring.");
+        const note = gtk.Label.new(tr("Practice checks your recall of the loaded table's labels (place, manner, voicing, glyph, typing code). The table is an unreviewed upstream draft, so this is not a test of reviewed phonetics. There is no audio and no pronunciation scoring.").ptr);
         note.setXalign(0);
         note.setWrap(1);
         root.append(note.as(gtk.Widget));
 
         const bar = gtk.Box.new(.horizontal, 6);
-        bar.append(gtk.Label.new("Exercise:").as(gtk.Widget));
-        const names = [_]?[*:0]const u8{ "Identify the glyph", "Compare two sounds", "Type the typing code", null };
+        bar.append(gtk.Label.new(tr("Exercise:").ptr).as(gtk.Widget));
+        const names = [_]?[*:0]const u8{ tr("Identify the glyph").ptr, tr("Compare two sounds").ptr, tr("Type the typing code").ptr, null };
         const dd = gtk.DropDown.newFromStrings(@ptrCast(&names));
         _ = gobject.Object.signals.notify.connect(dd, *PracticeView, &onKind, self, .{ .detail = "selected" });
         bar.append(dd.as(gtk.Widget));
-        self.attested_only = gtk.CheckButton.newWithLabel("Attested sounds only (upstream's flag)");
+        self.attested_only = gtk.CheckButton.newWithLabel(tr("Attested sounds only (upstream's flag)").ptr);
         bar.append(self.attested_only.as(gtk.Widget));
-        const nb = gtk.Button.newWithLabel("New question");
+        const nb = gtk.Button.newWithLabel(tr("New question").ptr);
         _ = gtk.Button.signals.clicked.connect(nb, *PracticeView, &onNew, self, .{});
         bar.append(nb.as(gtk.Widget));
         root.append(bar.as(gtk.Widget));
@@ -92,22 +94,22 @@ pub const PracticeView = struct {
 
         self.type_box = gtk.Box.new(.horizontal, 6);
         self.entry = gtk.Entry.new();
-        self.entry.setPlaceholderText("typing code, e.g. a111");
+        self.entry.setPlaceholderText(tr("typing code, e.g. a111").ptr);
         self.entry.as(gtk.Widget).setHexpand(1);
         _ = gtk.Entry.signals.activate.connect(self.entry, *PracticeView, &onActivate, self, .{});
         self.type_box.append(self.entry.as(gtk.Widget));
-        const cb = gtk.Button.newWithLabel("Check");
+        const cb = gtk.Button.newWithLabel(tr("Check").ptr);
         _ = gtk.Button.signals.clicked.connect(cb, *PracticeView, &onCheck, self, .{});
         self.type_box.append(cb.as(gtk.Widget));
         root.append(self.type_box.as(gtk.Widget));
 
         const row = gtk.Box.new(.horizontal, 6);
-        const sb = gtk.Button.newWithLabel("Show answer");
+        const sb = gtk.Button.newWithLabel(tr("Show answer").ptr);
         _ = gtk.Button.signals.clicked.connect(sb, *PracticeView, &onShow, self, .{});
         row.append(sb.as(gtk.Widget));
         root.append(row.as(gtk.Widget));
 
-        self.feedback = gtk.Label.new("Press New question to start.");
+        self.feedback = gtk.Label.new(tr("Press New question to start.").ptr);
         self.feedback.setXalign(0);
         self.feedback.setWrap(1);
         self.feedback.setSelectable(1);
@@ -149,9 +151,9 @@ pub const PracticeView = struct {
             self.opt_box.as(gtk.Widget).setVisible(0);
             self.type_box.as(gtk.Widget).setVisible(0);
             self.setFeedback(switch (e) {
-                error.TooFewSounds => "Not enough sounds in the loaded table for this exercise (at least 4 are needed; fewer if you chose attested only).",
-                error.NoComparablePair => "The loaded table has no pair of sounds differing in exactly one property.",
-                error.OutOfMemory => "Out of memory.",
+                error.TooFewSounds => tr("Not enough sounds in the loaded table for this exercise (at least 4 are needed; fewer if you chose attested only)."),
+                error.NoComparablePair => tr("The loaded table has no pair of sounds differing in exactly one property."),
+                error.OutOfMemory => tr("Out of memory."),
             });
             return;
         };
@@ -161,12 +163,14 @@ pub const PracticeView = struct {
         self.shown_count += 1;
         self.updateCounts();
         var buf: [3000]u8 = undefined;
-        self.prompt.setText(fmtOr(&buf, "(prompt too long)", "{s}", .{q.prompt}).ptr);
+        self.prompt.setText(fmtOr(&buf, tr("(prompt too long)"), "{s}", .{q.prompt}).ptr);
         if (q.show_glyph) |cp| {
             var u: [4]u8 = undefined;
             const n = std.unicode.utf8Encode(cp, &u) catch 0;
-            var mb: [128]u8 = undefined;
-            self.glyph.setMarkup(fmtOr(&mb, "", "Sound B: <span font_family=\"" ++ font_family ++ "\" size=\"300%\">{s}</span>", .{u[0..n]}).ptr);
+            var sb: [128]u8 = undefined;
+            const span = fmtOr(&sb, "", "<span font_family=\"" ++ font_family ++ "\" size=\"300%\">{s}</span>", .{u[0..n]});
+            var mb: [512]u8 = undefined;
+            self.glyph.setMarkup(i18n.fmt(&mb, tr("Sound B: {glyph}"), .{ .glyph = span }).ptr);
         } else self.glyph.setText("");
         const mc = q.kind != .construct;
         self.opt_box.as(gtk.Widget).setVisible(@intFromBool(mc));
@@ -185,17 +189,17 @@ pub const PracticeView = struct {
             b.as(gtk.Widget).setSensitive(1);
         }
         self.entry.as(gtk.Editable).setText("");
-        self.setFeedback(if (mc) "Choose an answer. You can try again if it is wrong." else "Type the code and press Check or Enter. You can try again if it is wrong.");
+        self.setFeedback(if (mc) tr("Choose an answer. You can try again if it is wrong.") else tr("Type the code and press Check or Enter. You can try again if it is wrong."));
     }
 
     fn setFeedback(self: *PracticeView, text: []const u8) void {
         var buf: [3600]u8 = undefined;
-        self.feedback.setText(fmtOr(&buf, "(message too long)", "{s}", .{text}).ptr);
+        self.feedback.setText(fmtOr(&buf, tr("(message too long)"), "{s}", .{text}).ptr);
     }
 
     fn updateCounts(self: *PracticeView) void {
-        var buf: [200]u8 = undefined;
-        self.counts.setText(fmtOr(&buf, "", "This session: {d} question(s) shown, {d} solved at the first try. Counts are not saved.", .{ self.shown_count, self.first_try }).ptr);
+        var buf: [400]u8 = undefined;
+        self.counts.setText(i18n.fmt(&buf, tr("This session: {shown} question(s) shown, {solved} solved at the first try. Counts are not saved."), .{ .shown = self.shown_count, .solved = self.first_try }).ptr);
     }
 
     fn judged(self: *PracticeView, correct: bool) void {
@@ -205,10 +209,10 @@ pub const PracticeView = struct {
             if (!self.solved and self.attempts == 1) self.first_try += 1;
             self.solved = true;
             self.updateCounts();
-            var buf: [3500]u8 = undefined;
-            self.setFeedback(fmtOr(&buf, "Correct.", "Correct. {s}", .{q.explanation}));
+            var buf: [7000]u8 = undefined;
+            self.setFeedback(i18n.fmt(&buf, tr("Correct. {explanation}"), .{ .explanation = q.explanation }));
         } else {
-            self.setFeedback("Not quite. Try again, or press Show answer.");
+            self.setFeedback(tr("Not quite. Try again, or press Show answer."));
         }
     }
 
@@ -223,7 +227,7 @@ pub const PracticeView = struct {
         const q = &(self.q orelse return);
         if (q.kind != .construct or self.solved) return;
         const text = std.mem.span(self.entry.as(gtk.Editable).getText());
-        if (std.mem.trim(u8, text, " \t").len == 0) return self.setFeedback("Type a typing code first.");
+        if (std.mem.trim(u8, text, " \t").len == 0) return self.setFeedback(tr("Type a typing code first."));
         self.judged(q.isCorrectText(text));
     }
 
@@ -236,10 +240,10 @@ pub const PracticeView = struct {
     }
 
     fn onShow(_: *gtk.Button, self: *PracticeView) callconv(.c) void {
-        const q = &(self.q orelse return self.setFeedback("Press New question first."));
+        const q = &(self.q orelse return self.setFeedback(tr("Press New question first.")));
         self.solved = true; // revealed: no further credit for this question
-        var buf: [3500]u8 = undefined;
-        self.setFeedback(fmtOr(&buf, "Answer shown.", "Answer: {s}", .{q.explanation}));
+        var buf: [7000]u8 = undefined;
+        self.setFeedback(i18n.fmt(&buf, tr("Answer: {explanation}"), .{ .explanation = q.explanation }));
     }
 };
 

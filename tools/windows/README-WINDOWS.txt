@@ -1,4 +1,4 @@
-RE_iO Studio for Windows (pre-release 0.0.2)
+RE_iO Studio for Windows (pre-release 0.0.3)
 =============================================
 
 A program to look up, compare and transcribe the sounds of the RE_iO script,

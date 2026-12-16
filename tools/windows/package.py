@@ -150,6 +150,8 @@ def main():
         shutil.copy2(os.path.join(repo, f), dest)
     shutil.copy2(os.path.join(repo, "tools", "windows", "README-WINDOWS.txt"), dest)
     shutil.copytree(os.path.join(repo, "docs"), os.path.join(dest, "docs"))
+    # Translation catalogs: the program also looks in <program folder>\\locale (src/app/i18n.zig).
+    shutil.copytree(os.path.join(repo, "data", "locale"), os.path.join(dest, "locale"))
     shutil.copy2(os.path.join(repo, "tools", "windows", "gtk-packages.lock"), os.path.join(dest, "licenses", "gtk-packages.lock"))
     print("bundled %d DLLs, %d loaders" % (len(dlls), len(ldlls)))
 

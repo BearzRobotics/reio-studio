@@ -13,6 +13,8 @@ const std = @import("std");
 const gobject = @import("gobject2");
 const gtk = @import("gtk4");
 const reio = @import("reio_core");
+const i18n = @import("i18n");
+const tr = i18n.tr;
 const Browser = @import("browser.zig").Browser;
 
 const font_family = "RE_iO Script";
@@ -45,29 +47,33 @@ pub const CharmapView = struct {
         rw.setMarginStart(6);
         rw.setMarginEnd(6);
 
-        const note = gtk.Label.new("A character map for the RE_iO Script font. Choose a glyph to see its code point and " ++
-            "description; double-click it (or press Enter) to add it to the Copy box below.");
+        const note = gtk.Label.new(tr("A character map for the RE_iO Script font. Choose a glyph to see its code point and description; double-click it (or press Enter) to add it to the Copy box below.").ptr);
         note.setXalign(0);
         note.setWrap(1);
         root.append(note.as(gtk.Widget));
 
         // Pasted glyphs are private-use characters: other programs draw them only with the font installed.
-        var hb: [900]u8 = undefined;
-        const help = fmtOr(&hb, "To see pasted glyphs in other programs (Word, Notepad, a browser) the RE_iO Script font must be installed on this computer; this program draws them with its own copy and does not install anything. Windows: right-click the font file, then Install. Linux: copy it to ~/.local/share/fonts and run fc-cache -f.", "To see pasted glyphs in other programs (Word, Notepad, a browser) the RE_iO Script font must be installed on this computer; this program draws them with its own copy and does not install anything. Windows: right-click the font file, then Install. Linux: copy it to ~/.local/share/fonts and run fc-cache -f.{s}{s}", .{
-            if (self.font_path != null) "\nFont file to install: " else "\nFont file: in the \"fonts\" folder of the download, or from the link below.",
-            if (self.font_path) |p| p else "",
+        var pb: [1024]u8 = undefined;
+        const where = if (self.font_path) |p|
+            i18n.fmt(&pb, tr("Font file to install: {path}"), .{ .path = p })
+        else
+            tr("Font file: in the \"fonts\" folder of the download, or from the link below.");
+        var hb: [2048]u8 = undefined;
+        const help = fmtOr(&hb, "", "{s}\n{s}", .{
+            tr("To see pasted glyphs in other programs (Word, Notepad, a browser) the RE_iO Script font must be installed on this computer; this program draws them with its own copy and does not install anything. Windows: right-click the font file, then Install. Linux: copy it to ~/.local/share/fonts and run fc-cache -f."),
+            where,
         });
         const hl = gtk.Label.new(help.ptr);
         hl.setXalign(0);
         hl.setWrap(1);
         hl.setSelectable(1);
         root.append(hl.as(gtk.Widget));
-        const link = gtk.LinkButton.newWithLabel("https://github.com/BearzRobotics/reio-script", "The RE_iO Script font and data (upstream project, MIT licence)");
+        const link = gtk.LinkButton.newWithLabel("https://github.com/BearzRobotics/reio-script", tr("The RE_iO Script font and data (upstream project, MIT licence)").ptr);
         link.as(gtk.Widget).setHalign(.start);
         root.append(link.as(gtk.Widget));
 
         const search = gtk.SearchEntry.new();
-        search.as(gtk.Widget).setTooltipText("Search by place, manner, voicing, typing code (for example a111) or code point (for example U+E000)");
+        search.as(gtk.Widget).setTooltipText(tr("Search by place, manner, voicing, typing code (for example a111) or code point (for example U+E000)").ptr);
         _ = gtk.SearchEntry.signals.search_changed.connect(search, *CharmapView, &onSearch, self, .{});
         root.append(search.as(gtk.Widget));
 
@@ -86,7 +92,7 @@ pub const CharmapView = struct {
         grid.setMinColumns(4);
         grid.setMaxColumns(40);
         grid.setSingleClickActivate(0);
-        grid.as(gtk.Widget).setTooltipText("Glyphs of the RE_iO Script font");
+        grid.as(gtk.Widget).setTooltipText(tr("Glyphs of the RE_iO Script font").ptr);
         _ = gtk.GridView.signals.activate.connect(grid, *CharmapView, &onActivate, self, .{});
         _ = gobject.Object.signals.notify.connect(self.selection, *CharmapView, &onSelected, self, .{ .detail = "selected" });
         const sw = gtk.ScrolledWindow.new();
@@ -98,7 +104,7 @@ pub const CharmapView = struct {
         self.big = gtk.Label.new("");
         self.big.as(gtk.Widget).setSizeRequest(90, -1);
         info.append(self.big.as(gtk.Widget));
-        self.detail = gtk.Label.new("Select a glyph to see its properties.");
+        self.detail = gtk.Label.new(tr("Select a glyph to see its properties.").ptr);
         self.detail.setXalign(0);
         self.detail.setWrap(1);
         self.detail.setSelectable(1);
@@ -107,20 +113,20 @@ pub const CharmapView = struct {
         root.append(info.as(gtk.Widget));
 
         const row = gtk.Box.new(.horizontal, 6);
-        row.append(self.button("Copy character", &onCopyChar).as(gtk.Widget));
-        row.append(self.button("Copy code point", &onCopyCode).as(gtk.Widget));
-        row.append(self.button("Copy typing code", &onCopyTyping).as(gtk.Widget));
-        row.append(self.button("Add to Copy box", &onAdd).as(gtk.Widget));
+        row.append(self.button(tr("Copy character"), &onCopyChar).as(gtk.Widget));
+        row.append(self.button(tr("Copy code point"), &onCopyCode).as(gtk.Widget));
+        row.append(self.button(tr("Copy typing code"), &onCopyTyping).as(gtk.Widget));
+        row.append(self.button(tr("Add to Copy box"), &onAdd).as(gtk.Widget));
         root.append(row.as(gtk.Widget));
 
         const boxrow = gtk.Box.new(.horizontal, 6);
-        boxrow.append(gtk.Label.new("Copy box:").as(gtk.Widget));
+        boxrow.append(gtk.Label.new(tr("Copy box:").ptr).as(gtk.Widget));
         self.box = gtk.Entry.new();
         self.box.as(gtk.Widget).setHexpand(1);
-        self.box.as(gtk.Widget).setTooltipText("Characters gathered here; you can also type or edit in it");
+        self.box.as(gtk.Widget).setTooltipText(tr("Characters gathered here; you can also type or edit in it").ptr);
         boxrow.append(self.box.as(gtk.Widget));
-        boxrow.append(self.button("Copy all", &onCopyBox).as(gtk.Widget));
-        boxrow.append(self.button("Clear", &onClearBox).as(gtk.Widget));
+        boxrow.append(self.button(tr("Copy all"), &onCopyBox).as(gtk.Widget));
+        boxrow.append(self.button(tr("Clear"), &onClearBox).as(gtk.Widget));
         root.append(boxrow.as(gtk.Widget));
 
         self.status = gtk.Label.new("");
@@ -153,7 +159,7 @@ pub const CharmapView = struct {
     fn refill(self: *CharmapView) void {
         const ds = self.browser.ds;
         const found = reio.query.search(self.gpa, ds, .{ .text = self.text_buf[0..self.text_len] }) catch {
-            self.count.setText("Out of memory while searching.");
+            self.count.setText(tr("Out of memory while searching.").ptr);
             return;
         };
         self.gpa.free(self.shown);
@@ -175,9 +181,9 @@ pub const CharmapView = struct {
         self.model.splice(0, self.n_items, @ptrCast(ptrs.ptr));
         self.n_items = @intCast(found.len);
 
-        var buf: [96]u8 = undefined;
-        self.count.setText(fmtOr(&buf, "", "Showing {d} of {d} glyphs", .{ found.len, ds.sounds.len }).ptr);
-        if (found.len == 0) self.detail.setText("No glyph matches this search.");
+        var buf: [256]u8 = undefined;
+        self.count.setText(i18n.fmt(&buf, tr("Showing {shown} of {total} glyphs"), .{ .shown = found.len, .total = ds.sounds.len }).ptr);
+        if (found.len == 0) self.detail.setText(tr("No glyph matches this search.").ptr);
     }
 
     fn selectedSound(self: *CharmapView) ?reio.dataset.Sound {
@@ -192,7 +198,7 @@ pub const CharmapView = struct {
         @memcpy(self.text_buf[0..n], text[0..n]);
         self.text_len = n;
         self.big.setText("");
-        self.detail.setText("Select a glyph to see its properties.");
+        self.detail.setText(tr("Select a glyph to see its properties.").ptr);
         self.refill();
     }
 
@@ -227,9 +233,16 @@ pub const CharmapView = struct {
         _ = std.unicode.utf8Encode(s.codepoint, u[0..4]) catch {};
         var mb: [128]u8 = undefined;
         self.big.setMarkup(fmtOr(&mb, "", "<span font_family=\"" ++ font_family ++ "\" size=\"400%\">{s}</span>", .{std.mem.sliceTo(&u, 0)}).ptr);
-        var db: [1100]u8 = undefined;
-        self.detail.setText(fmtOr(&db, "", "U+{X:0>4}  ·  typing code {s}  ·  {s} / {s} / {s} (voicing label from upstream, unconfirmed){s}", .{
-            s.codepoint, s.typing_code, s.place_name, s.manner, s.voicing, if (s.attested) "  ·  attested per upstream" else "",
+        var cb: [16]u8 = undefined;
+        const cp = fmtOr(&cb, "", "U+{X:0>4}", .{s.codepoint});
+        var db: [2200]u8 = undefined;
+        self.detail.setText(i18n.fmt(&db, tr("{cp}  ·  typing code {code}  ·  {place} / {manner} / {voicing} (voicing label from upstream, unconfirmed){attested}"), .{
+            .cp = cp,
+            .code = s.typing_code,
+            .place = s.place_name,
+            .manner = s.manner,
+            .voicing = s.voicing,
+            .attested = if (s.attested) tr("  ·  attested per upstream") else "",
         }).ptr);
         self.status.setText("");
     }
@@ -249,39 +262,39 @@ pub const CharmapView = struct {
 
     fn copy(self: *CharmapView, btn: *gtk.Button, text: [*:0]const u8, what: [:0]const u8) void {
         btn.as(gtk.Widget).getClipboard().setText(text);
-        var b: [96]u8 = undefined;
-        self.status.setText(fmtOr(&b, "", "Copied {s}.", .{what}).ptr);
+        var b: [256]u8 = undefined;
+        self.status.setText(i18n.fmt(&b, tr("Copied {what}."), .{ .what = what }).ptr);
     }
 
     fn onCopyChar(btn: *gtk.Button, self: *CharmapView) callconv(.c) void {
-        const s = self.selectedSound() orelse return self.status.setText("Choose a glyph first.");
+        const s = self.selectedSound() orelse return self.status.setText(tr("Choose a glyph first.").ptr);
         var u: [5]u8 = std.mem.zeroes([5]u8);
         _ = std.unicode.utf8Encode(s.codepoint, u[0..4]) catch return;
-        self.copy(btn, @ptrCast(&u), "the character");
+        self.copy(btn, @ptrCast(&u), tr("the character"));
     }
 
     fn onCopyCode(btn: *gtk.Button, self: *CharmapView) callconv(.c) void {
-        const s = self.selectedSound() orelse return self.status.setText("Choose a glyph first.");
+        const s = self.selectedSound() orelse return self.status.setText(tr("Choose a glyph first.").ptr);
         var b: [16]u8 = undefined;
-        self.copy(btn, fmtOr(&b, "", "U+{X:0>4}", .{s.codepoint}).ptr, "the code point");
+        self.copy(btn, fmtOr(&b, "", "U+{X:0>4}", .{s.codepoint}).ptr, tr("the code point"));
     }
 
     fn onCopyTyping(btn: *gtk.Button, self: *CharmapView) callconv(.c) void {
-        const s = self.selectedSound() orelse return self.status.setText("Choose a glyph first.");
+        const s = self.selectedSound() orelse return self.status.setText(tr("Choose a glyph first.").ptr);
         var b: [64]u8 = undefined;
-        self.copy(btn, fmtOr(&b, "", "{s}", .{s.typing_code}).ptr, "the typing code");
+        self.copy(btn, fmtOr(&b, "", "{s}", .{s.typing_code}).ptr, tr("the typing code"));
     }
 
     fn onAdd(_: *gtk.Button, self: *CharmapView) callconv(.c) void {
         const pos = self.selection.getSelected();
-        if (pos >= self.shown.len) return self.status.setText("Choose a glyph first.");
+        if (pos >= self.shown.len) return self.status.setText(tr("Choose a glyph first.").ptr);
         self.addToBox(pos);
     }
 
     fn onCopyBox(btn: *gtk.Button, self: *CharmapView) callconv(.c) void {
         const text = self.box.as(gtk.Editable).getText();
-        if (std.mem.span(text).len == 0) return self.status.setText("The Copy box is empty.");
-        self.copy(btn, text, "the Copy box text");
+        if (std.mem.span(text).len == 0) return self.status.setText(tr("The Copy box is empty.").ptr);
+        self.copy(btn, text, tr("the Copy box text"));
     }
 
     fn onClearBox(_: *gtk.Button, self: *CharmapView) callconv(.c) void {

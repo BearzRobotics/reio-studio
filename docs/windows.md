@@ -32,7 +32,7 @@ Output is UTF-8 with LF line ends. RE_iO glyphs are private-use characters. The 
 
 ## Getting the Windows download
 
-The release page of the project's repository carries `reio-studio-0.0.2-windows-x86_64.zip`, a pre-release built on Linux (not on Windows). To use it:
+The release page of the project's repository carries `reio-studio-0.0.3-windows-x86_64.zip`, a pre-release built on Linux (not on Windows). To use it:
 
 1. Unzip the **whole** folder somewhere you can write to (for example your Documents folder). Do not move `reio-studio.exe` out of it: the `.dll` files and the `share` and `lib` folders must stay next to it.
 2. Double-click `reio-studio.exe`. No installer, administrator rights or network are needed. Windows may warn about an unknown publisher because the files are not signed; that is expected for this pre-release. No console window opens. Messages the program prints to standard error (for example a failed font copy) are not visible on Windows because there is no console; `--help` and `--version` do print when typed in a command window.

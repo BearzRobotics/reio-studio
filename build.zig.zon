@@ -1,7 +1,7 @@
 .{
     .name = .reio_studio,
     .fingerprint = 0x2d782f49f5f07fb0,
-    .version = "0.0.2",
+    .version = "0.0.3",
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .pdf = .{

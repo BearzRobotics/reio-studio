@@ -11,6 +11,8 @@ const gobject = @import("gobject2");
 const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const files = @import("files");
+const i18n = @import("i18n");
+const tr = i18n.tr;
 const dict = reio.dictionary;
 
 const Pending = enum { none, import, export_json };
@@ -59,11 +61,11 @@ pub const DictionaryView = struct {
         const bar = gtk.Box.new(.horizontal, 6);
         self.search = gtk.SearchEntry.new();
         self.search.as(gtk.Widget).setHexpand(1);
-        self.search.setPlaceholderText("search headword, language, pronunciation, gloss, notes, source");
+        self.search.setPlaceholderText(tr("search headword, language, pronunciation, gloss, notes, source").ptr);
         _ = gtk.SearchEntry.signals.search_changed.connect(self.search, *DictionaryView, &onSearch, self, .{});
         bar.append(self.search.as(gtk.Widget));
-        _ = self.button(bar, "Import…", "Import entries from a dictionary file; you see a preview first", &onImport);
-        _ = self.button(bar, "Export…", "Write every entry to a dictionary file (a backup)", &onExport);
+        _ = self.button(bar, tr("Import…"), tr("Import entries from a dictionary file; you see a preview first"), &onImport);
+        _ = self.button(bar, tr("Export…"), tr("Write every entry to a dictionary file (a backup)"), &onExport);
         root.append(bar.as(gtk.Widget));
 
         const split = gtk.Paned.new(.horizontal);
@@ -84,22 +86,22 @@ pub const DictionaryView = struct {
         split.setStartChild(left.as(gtk.Widget));
 
         const form = gtk.Box.new(.vertical, 4);
-        self.headword = self.field(form, "Headword");
-        self.language = self.field(form, "Language (your own tag, e.g. the language name)");
-        self.prons = self.area(form, "Pronunciations, one per line as \"ipa: …\", \"reio: …\" or \"other: …\"", 90, true);
-        self.gloss = self.field(form, "Gloss");
-        self.notes = self.area(form, "Notes", 70, false);
-        self.source = self.field(form, "Source (where this entry comes from)");
+        self.headword = self.field(form, tr("Headword"));
+        self.language = self.field(form, tr("Language (your own tag, e.g. the language name)"));
+        self.prons = self.area(form, tr("Pronunciations, one per line as \"ipa: …\", \"reio: …\" or \"other: …\""), 90, true);
+        self.gloss = self.field(form, tr("Gloss"));
+        self.notes = self.area(form, tr("Notes"), 70, false);
+        self.source = self.field(form, tr("Source (where this entry comes from)"));
         const fb = gtk.Box.new(.horizontal, 6);
-        _ = self.button(fb, "New", "Clear the form to write a new entry", &onNew);
-        self.save_btn = self.button(fb, "Save entry", "Add the entry, or update the selected one", &onSaveEntry);
-        self.delete_btn = self.button(fb, "Delete entry", "Delete the selected entry", &onDelete);
-        _ = self.button(fb, "Copy to new", "Keep the form's contents but save them as a new entry of your own", &onCopy);
+        _ = self.button(fb, tr("New"), tr("Clear the form to write a new entry"), &onNew);
+        self.save_btn = self.button(fb, tr("Save entry"), tr("Add the entry, or update the selected one"), &onSaveEntry);
+        self.delete_btn = self.button(fb, tr("Delete entry"), tr("Delete the selected entry"), &onDelete);
+        _ = self.button(fb, tr("Copy to new"), tr("Keep the form's contents but save them as a new entry of your own"), &onCopy);
         form.append(fb.as(gtk.Widget));
         split.setEndChild(form.as(gtk.Widget));
         root.append(split.as(gtk.Widget));
 
-        self.status = gtk.Label.new("Entries are your own data; nothing is supplied or checked against any language.");
+        self.status = gtk.Label.new(tr("Entries are your own data; nothing is supplied or checked against any language.").ptr);
         self.status.setXalign(0);
         self.status.setWrap(1);
         root.append(self.status.as(gtk.Widget));
@@ -157,22 +159,22 @@ pub const DictionaryView = struct {
 
     fn loadStore(self: *DictionaryView) void {
         const p = self.store_path orelse {
-            self.setStatus("No home directory found: changes cannot be stored. Use Export to keep them.");
+            self.setStatus(tr("No home directory found: changes cannot be stored. Use Export to keep them."));
             return;
         };
         const bytes = files.readAll(self.gpa, self.io, p) catch |e| {
             if (e == error.FileNotFound) return; // first run: empty dictionary
             self.protect = true;
-            var buf: [600]u8 = undefined;
-            self.setStatus(std.fmt.bufPrint(&buf, "Cannot read {s}: {t}. It will not be overwritten, so changes are not stored; use Export to keep them.", .{ p, e }) catch "Cannot read the dictionary file.");
+            var buf: [1200]u8 = undefined;
+            self.setStatus(i18n.fmt(&buf, tr("Cannot read {path}: {err}. It will not be overwritten, so changes are not stored; use Export to keep them."), .{ .path = p, .err = @errorName(e) }));
             return;
         };
         defer self.gpa.free(bytes);
         var diag: dict.Diagnostic = .{};
         const loaded = dict.fromJson(self.gpa, bytes, &diag) catch |e| {
             self.protect = true;
-            var buf: [600]u8 = undefined;
-            self.setStatus(std.fmt.bufPrint(&buf, "{s} is not a usable dictionary ({t}, entry {d}). It will not be overwritten, so changes are not stored; use Export to keep them.", .{ p, e, diag.entry }) catch "The dictionary file is not usable.");
+            var buf: [1200]u8 = undefined;
+            self.setStatus(i18n.fmt(&buf, tr("{path} is not a usable dictionary ({err}, entry {entry}). It will not be overwritten, so changes are not stored; use Export to keep them."), .{ .path = p, .err = @errorName(e), .entry = diag.entry }));
             return;
         };
         self.d.deinit();
@@ -184,14 +186,14 @@ pub const DictionaryView = struct {
         const p = self.store_path orelse return false;
         if (self.protect) return false;
         const json = dict.toJson(self.gpa, &self.d) catch {
-            self.setStatus("Out of memory while saving the dictionary.");
+            self.setStatus(tr("Out of memory while saving the dictionary."));
             return false;
         };
         defer self.gpa.free(json);
         if (std.fs.path.dirname(p)) |dir| std.Io.Dir.cwd().createDirPath(self.io, dir) catch {};
         files.writeAtomic(self.io, p, json) catch |e| {
-            var buf: [600]u8 = undefined;
-            self.setStatus(std.fmt.bufPrint(&buf, "Not stored: {t} ({s}). The entry is still in this window; use Export to keep it.", .{ e, p }) catch "Not stored.");
+            var buf: [1200]u8 = undefined;
+            self.setStatus(i18n.fmt(&buf, tr("Not stored: {err} ({path}). The entry is still in this window; use Export to keep it."), .{ .err = @errorName(e), .path = p }));
             return false;
         };
         self.d.dirty = false;
@@ -201,7 +203,7 @@ pub const DictionaryView = struct {
     // ---- list ----
 
     fn setStatus(self: *DictionaryView, text: []const u8) void {
-        var buf: [700]u8 = undefined;
+        var buf: [1400]u8 = undefined;
         const z = fmtZ(&buf, "{s}", .{text}) orelse "…";
         self.status.setText(z.ptr);
     }
@@ -217,15 +219,15 @@ pub const DictionaryView = struct {
         for (self.shown, 0..) |idx, i| {
             const e = self.d.entries.items[idx];
             var buf: [2200]u8 = undefined;
-            const text = fmtOr(&buf, "(too long to show)", "{s}  ·  {s}{s}", .{ e.headword, e.language, if (e.origin == .imported) "  [imported]" else "" });
+            const text = fmtOr(&buf, tr("(too long to show)"), "{s}  ·  {s}{s}", .{ e.headword, e.language, if (e.origin == .imported) tr("  [imported]") else "" });
             const lab = gtk.Label.new(text.ptr);
             lab.setXalign(0);
             self.list.append(lab.as(gtk.Widget));
             if (self.selected == idx) sel_row = self.list.getRowAtIndex(@intCast(i));
         }
         if (sel_row) |r| self.list.selectRow(r);
-        var cb: [96]u8 = undefined;
-        self.count.setText(fmtOr(&cb, "", "{d} of {d} entries", .{ self.shown.len, self.d.entries.items.len }).ptr);
+        var cb: [192]u8 = undefined;
+        self.count.setText(i18n.fmt(&cb, tr("{shown} of {total} entries"), .{ .shown = self.shown.len, .total = self.d.entries.items.len }).ptr);
     }
 
     fn onSearch(_: *gtk.SearchEntry, self: *DictionaryView) callconv(.c) void {
@@ -280,7 +282,7 @@ pub const DictionaryView = struct {
         const editable = e.origin == .user;
         self.save_btn.as(gtk.Widget).setSensitive(@intFromBool(editable));
         self.delete_btn.as(gtk.Widget).setSensitive(@intFromBool(editable));
-        self.setStatus(if (editable) "Your entry." else "Imported entry: read-only. Use Copy to new to make your own editable version.");
+        self.setStatus(if (editable) tr("Your entry.") else tr("Imported entry: read-only. Use Copy to new to make your own editable version."));
     }
 
     // ---- editing ----
@@ -296,7 +298,7 @@ pub const DictionaryView = struct {
         setText(self.prons, "", self.gpa);
         self.save_btn.as(gtk.Widget).setSensitive(1);
         self.delete_btn.as(gtk.Widget).setSensitive(1);
-        self.setStatus("New entry.");
+        self.setStatus(tr("New entry."));
         _ = self.headword.as(gtk.Widget).grabFocus();
     }
 
@@ -305,7 +307,7 @@ pub const DictionaryView = struct {
         self.list.unselectAll();
         self.save_btn.as(gtk.Widget).setSensitive(1);
         self.delete_btn.as(gtk.Widget).setSensitive(1);
-        self.setStatus("Copied into the form. Change the headword or language, then Save entry (the same headword and language as an existing entry is refused).");
+        self.setStatus(tr("Copied into the form. Change the headword or language, then Save entry (the same headword and language as an existing entry is refused)."));
     }
 
     /// Reads the form into an input. Strings live in `arena`. On a bad pronunciation line sets
@@ -338,8 +340,8 @@ pub const DictionaryView = struct {
     }
 
     fn badLine(self: *DictionaryView, n: usize) void {
-        var buf: [200]u8 = undefined;
-        self.setStatus(std.fmt.bufPrint(&buf, "Pronunciation line {d} must look like \"ipa: …\", \"reio: …\" or \"other: …\". Nothing was saved.", .{n}) catch "Bad pronunciation line.");
+        var buf: [400]u8 = undefined;
+        self.setStatus(i18n.fmt(&buf, tr("Pronunciation line {n} must look like \"ipa: …\", \"reio: …\" or \"other: …\". Nothing was saved."), .{ .n = n }));
     }
 
     fn onSaveEntry(_: *gtk.Button, self: *DictionaryView) callconv(.c) void {
@@ -355,32 +357,32 @@ pub const DictionaryView = struct {
         const stored = self.persist();
         self.search.as(gtk.Editable).setText("");
         self.refresh();
-        if (stored) self.setStatus("Saved.") else if (self.protect) self.setStatus("Kept in this window only: the stored file is protected (see above); use Export.");
+        if (stored) self.setStatus(tr("Saved.")) else if (self.protect) self.setStatus(tr("Kept in this window only: the stored file is protected (see above); use Export."));
     }
 
     fn editError(e: anyerror) []const u8 {
         return switch (e) {
-            error.EmptyHeadword => "Not saved: the headword is empty.",
-            error.EmptyLanguage => "Not saved: the language is empty.",
-            error.FieldTooLong => "Not saved: a field is too long.",
-            error.TooManyPronunciations => "Not saved: too many pronunciations (at most 32).",
-            error.EmptyPronunciation => "Not saved: a pronunciation line has no text after the colon.",
-            error.ControlCharacter => "Not saved: a field contains a NUL character.",
-            error.InvalidUtf8 => "Not saved: a field is not valid UTF-8.",
-            error.Duplicate => "Not saved: an entry with this headword and language already exists. Nothing was overwritten.",
-            error.ReadOnly => "Imported entries are read-only. Use Copy to new.",
-            error.TooManyEntries => "Not saved: the dictionary is full.",
-            else => "Not saved.",
+            error.EmptyHeadword => tr("Not saved: the headword is empty."),
+            error.EmptyLanguage => tr("Not saved: the language is empty."),
+            error.FieldTooLong => tr("Not saved: a field is too long."),
+            error.TooManyPronunciations => tr("Not saved: too many pronunciations (at most 32)."),
+            error.EmptyPronunciation => tr("Not saved: a pronunciation line has no text after the colon."),
+            error.ControlCharacter => tr("Not saved: a field contains a NUL character."),
+            error.InvalidUtf8 => tr("Not saved: a field is not valid UTF-8."),
+            error.Duplicate => tr("Not saved: an entry with this headword and language already exists. Nothing was overwritten."),
+            error.ReadOnly => tr("Imported entries are read-only. Use Copy to new."),
+            error.TooManyEntries => tr("Not saved: the dictionary is full."),
+            else => tr("Not saved."),
         };
     }
 
     fn onDelete(_: *gtk.Button, self: *DictionaryView) callconv(.c) void {
-        const idx = self.selected orelse return self.setStatus("Select one of your entries first.");
+        const idx = self.selected orelse return self.setStatus(tr("Select one of your entries first."));
         self.d.remove(idx) catch |e| return self.setStatus(editError(e));
         self.selected = null;
         _ = self.persist();
         self.refresh();
-        self.setStatus("Entry deleted. Export keeps a backup of everything else.");
+        self.setStatus(tr("Entry deleted. Export keeps a backup of everything else."));
     }
 
     // ---- import and export ----
@@ -396,10 +398,10 @@ pub const DictionaryView = struct {
         const dlg = gtk.FileDialog.new();
         self.pending = kind;
         if (kind == .import) {
-            dlg.setTitle("Import dictionary");
+            dlg.setTitle(tr("Import dictionary").ptr);
             dlg.open(self.window, null, &onFileChosen, self);
         } else {
-            dlg.setTitle("Export dictionary");
+            dlg.setTitle(tr("Export dictionary").ptr);
             dlg.setInitialName("dictionary.json");
             dlg.save(self.window, null, &onFileChosen, self);
         }
@@ -416,7 +418,7 @@ pub const DictionaryView = struct {
             return;
         };
         defer file.as(gobject.Object).unref();
-        const cpath = file.getPath() orelse return self.setStatus("That location has no local path.");
+        const cpath = file.getPath() orelse return self.setStatus(tr("That location has no local path."));
         defer glib.free(cpath);
         const path = std.mem.span(cpath);
         switch (kind) {
@@ -427,28 +429,28 @@ pub const DictionaryView = struct {
     }
 
     fn exportTo(self: *DictionaryView, path: []const u8) void {
-        const json = dict.toJson(self.gpa, &self.d) catch return self.setStatus("Out of memory while exporting.");
+        const json = dict.toJson(self.gpa, &self.d) catch return self.setStatus(tr("Out of memory while exporting."));
         defer self.gpa.free(json);
         files.writeAtomic(self.io, path, json) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Not exported: {t} ({s}).", .{ e, path }) catch "Not exported.");
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Not exported: {err} ({path})."), .{ .err = @errorName(e), .path = path }));
         };
-        var buf: [300]u8 = undefined;
-        self.setStatus(std.fmt.bufPrint(&buf, "Exported {d} entries.", .{self.d.entries.items.len}) catch "Exported.");
+        var buf: [600]u8 = undefined;
+        self.setStatus(i18n.fmt(&buf, tr("Exported {n} entries."), .{ .n = self.d.entries.items.len }));
     }
 
     fn importFrom(self: *DictionaryView, path: []const u8) void {
-        var buf: [700]u8 = undefined;
+        var buf: [1400]u8 = undefined;
         const bytes = files.readAll(self.gpa, self.io, path) catch |e|
-            return self.setStatus(std.fmt.bufPrint(&buf, "Cannot read {s}: {t}", .{ path, e }) catch "Cannot read the file.");
+            return self.setStatus(i18n.fmt(&buf, tr("Cannot read {path}: {err}"), .{ .path = path, .err = @errorName(e) }));
         defer self.gpa.free(bytes);
         var diag: dict.Diagnostic = .{};
         const inc = dict.fromJson(self.gpa, bytes, &diag) catch |e|
-            return self.setStatus(std.fmt.bufPrint(&buf, "{s} is not a usable dictionary ({t}, entry {d}). Nothing was imported.", .{ path, e, diag.entry }) catch "Not a usable dictionary.");
+            return self.setStatus(i18n.fmt(&buf, tr("{path} is not a usable dictionary ({err}, entry {entry}). Nothing was imported."), .{ .path = path, .err = @errorName(e), .entry = diag.entry }));
         const plan = dict.planImport(self.gpa, &self.d, &inc) catch {
             var tmp = inc;
             tmp.deinit();
-            return self.setStatus("Out of memory while preparing the import.");
+            return self.setStatus(tr("Out of memory while preparing the import."));
         };
         if (self.incoming) |*old| old.deinit();
         self.gpa.free(self.plan);
@@ -461,11 +463,11 @@ pub const DictionaryView = struct {
         const n_same = counts[@backingInt(dict.Action.identical)];
         const n_conf = counts[@backingInt(dict.Action.conflict)];
         const n_rep = counts[@backingInt(dict.Action.repeated_in_file)];
-        var dbuf: [700]u8 = undefined;
-        const detail = fmtOr(&dbuf, "See the counts in the window.", "Entries in the file: {d}\n  New: {d}\n  Already here and identical: {d}\n  Same headword and language as one of yours, but different: {d}\n  Repeats of an earlier entry in the same file (skipped): {d}\n\nImported entries are marked [imported] and are read-only. Existing entries are changed only if you choose Replace.", .{ plan.len, n_new, n_same, n_conf, n_rep });
-        const ask = gtk.AlertDialog.new("Import dictionary");
+        var dbuf: [1800]u8 = undefined;
+        const detail = i18n.fmt(&dbuf, tr("Entries in the file: {total}\n  New: {new}\n  Already here and identical: {same}\n  Same headword and language as one of yours, but different: {conflict}\n  Repeats of an earlier entry in the same file (skipped): {repeats}\n\nImported entries are marked [imported] and are read-only. Existing entries are changed only if you choose Replace."), .{ .total = plan.len, .new = n_new, .same = n_same, .conflict = n_conf, .repeats = n_rep });
+        const ask = gtk.AlertDialog.new(tr("Import dictionary").ptr);
         ask.setDetail(detail.ptr);
-        ask.setButtons(@ptrCast(&[_]?[*:0]const u8{ "Cancel", "Add new only", "Keep both on conflict", "Replace conflicting", null }));
+        ask.setButtons(@ptrCast(&[_]?[*:0]const u8{ tr("Cancel").ptr, tr("Add new only").ptr, tr("Keep both on conflict").ptr, tr("Replace conflicting").ptr, null }));
         ask.setCancelButton(0);
         ask.setDefaultButton(1);
         ask.choose(self.window, null, &onImportAnswer, self);
@@ -478,28 +480,28 @@ pub const DictionaryView = struct {
         const choice = dlg.chooseFinish(res, &err);
         if (err) |e| {
             e.free();
-            return self.discardIncoming("Import cancelled. Nothing was changed.");
+            return self.discardIncoming(tr("Import cancelled. Nothing was changed."));
         }
         const policy: dict.Policy = switch (choice) {
             1 => .skip_existing,
             2 => .keep_both,
             3 => .replace,
-            else => return self.discardIncoming("Import cancelled. Nothing was changed."),
+            else => return self.discardIncoming(tr("Import cancelled. Nothing was changed.")),
         };
         const inc = &(self.incoming orelse return);
         const r = dict.applyImport(&self.d, inc, self.plan, policy) catch |e| {
             self.discardIncoming("");
             _ = self.persist();
             self.refresh();
-            var buf: [200]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Import stopped early: {t}. Entries already added were kept.", .{e}) catch "Import stopped early.");
+            var buf: [400]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Import stopped early: {err}. Entries already added were kept."), .{ .err = @errorName(e) }));
         };
         self.discardIncoming("");
         self.selected = null;
         const stored = self.persist();
         self.refresh();
-        var buf: [400]u8 = undefined;
-        self.setStatus(std.fmt.bufPrint(&buf, "Imported: {d} added, {d} replaced, {d} skipped.{s}", .{ r.added, r.replaced, r.skipped, if (stored) "" else " Not stored on disk (see above); use Export." }) catch "Imported.");
+        var buf: [800]u8 = undefined;
+        self.setStatus(i18n.fmt(&buf, tr("Imported: {added} added, {replaced} replaced, {skipped} skipped.{note}"), .{ .added = r.added, .replaced = r.replaced, .skipped = r.skipped, .note = if (stored) "" else tr(" Not stored on disk (see above); use Export.") }));
     }
 
     fn discardIncoming(self: *DictionaryView, msg: []const u8) void {

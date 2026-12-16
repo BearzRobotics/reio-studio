@@ -70,6 +70,47 @@ pub fn fill(buf: []u8, text: []const u8, name: []const u8, value: []const u8) [:
     return buf[0..out :0];
 }
 
+/// `text` with every `{name}` replaced by the field `name` of `args` (an anonymous struct whose
+/// fields are strings or integers), written into `buf`; cut short rather than failing, never in
+/// the middle of a character. Use it on the result of `tr`/`trn`, so a translator can move the
+/// placeholders around: `fmt(&buf, tr("{n} sounds in {place}"), .{ .n = 5, .place = name })`.
+/// A `{name}` with no matching field stays as written; `{{` is not special.
+pub fn fmt(buf: []u8, text: []const u8, args: anytype) [:0]const u8 {
+    std.debug.assert(buf.len > 0);
+    var out: usize = 0;
+    var i: usize = 0;
+    scan: while (i < text.len) {
+        if (text[i] == '{') {
+            if (std.mem.indexOfScalarPos(u8, text, i + 1, '}')) |close| {
+                const key = text[i + 1 .. close];
+                inline for (@typeInfo(@TypeOf(args)).@"struct".field_names) |field_name| {
+                    if (std.mem.eql(u8, key, field_name)) {
+                        var num: [24]u8 = undefined;
+                        const v = @field(args, field_name);
+                        const piece: []const u8 = switch (@typeInfo(@TypeOf(v))) {
+                            .int, .comptime_int => std.fmt.bufPrint(&num, "{d}", .{v}) catch "",
+                            else => v,
+                        };
+                        const n = @min(piece.len, buf.len - 1 - out);
+                        @memcpy(buf[out..][0..n], piece[0..n]);
+                        out += n;
+                        if (n < piece.len) break :scan;
+                        i = close + 1;
+                        continue :scan;
+                    }
+                }
+            }
+        }
+        if (out + 1 >= buf.len) break;
+        buf[out] = text[i];
+        out += 1;
+        i += 1;
+    }
+    while (out > 0 and !std.unicode.utf8ValidateSlice(buf[0..out])) out -= 1;
+    buf[out] = 0;
+    return buf[0..out :0];
+}
+
 /// The path of the catalog in use, or null when the program is showing English.
 pub fn catalogPath() ?[]const u8 {
     return loaded_from;
@@ -378,6 +419,22 @@ test "plural forms and filling in" {
     try std.testing.expectEqualStrings("{m} {n", fill(&buf, "{m} {n", "n", "1"));
     var small: [4]u8 = undefined;
     try std.testing.expectEqualStrings("ab", fill(&small, "ab\u{e9}", "n", ""));
+}
+
+test "fmt fills named placeholders, in any order, from strings and numbers" {
+    var buf: [64]u8 = undefined;
+    try std.testing.expectEqualStrings("5 sounds in Dental", fmt(&buf, "{n} sounds in {place}", .{ .n = 5, .place = "Dental" }));
+    // A translator may reorder, repeat or drop placeholders.
+    try std.testing.expectEqualStrings("Dental: 5 (5)", fmt(&buf, "{place}: {n} ({n})", .{ .n = @as(usize, 5), .place = @as([]const u8, "Dental") }));
+    // Unknown names stay, a lone brace is text.
+    try std.testing.expectEqualStrings("{x} { 7", fmt(&buf, "{x} { {n}", .{ .n = 7 }));
+    try std.testing.expectEqualStrings("U+E000", fmt(&buf, "U+{cp}", .{ .cp = "E000" }));
+    // Too small a buffer is cut short, never at half a character.
+    var small: [5]u8 = undefined;
+    try std.testing.expectEqualStrings("ab\u{e9}", fmt(&small, "ab\u{e9}{n}", .{ .n = 1 }));
+    try std.testing.expectEqualStrings("abc", fmt(&small, "abc\u{e9}", .{}));
+    try std.testing.expectEqualStrings("abc4", fmt(&small, "abc{n}", .{ .n = 4 }));
+    try std.testing.expectEqualStrings("abc1", fmt(&small, "abc{n}", .{ .n = 12 }));
 }
 
 test "which catalogs are tried" {

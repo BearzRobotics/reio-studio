@@ -13,12 +13,22 @@ const reio = @import("reio_core");
 const files = @import("files");
 const pdf_export = @import("pdf_export");
 const Browser = @import("browser.zig").Browser;
-const tr = reio.transcript;
+const ts = reio.transcript;
+const i18n = @import("i18n");
+const tr = i18n.tr;
 
 const font_family = "RE_iO Script";
-const col_names = [_][:0]const u8{ "Text", "IPA", "RE_iO", "Note" };
+/// Display name of a transcript column (the track names in the saved files are not these).
+fn colName(i: usize) [:0]const u8 {
+    return switch (i) {
+        0 => tr("Text"),
+        1 => tr("IPA"),
+        2 => tr("RE_iO"),
+        else => tr("Note"),
+    };
+}
 
-const Cell = struct { view: *TranscriptView, seg: usize, col: tr.Column };
+const Cell = struct { view: *TranscriptView, seg: usize, col: ts.Column };
 
 const Pending = enum { none, save_as, open, export_text, export_csv, export_pdf };
 const Discard = enum { new, open, close };
@@ -31,7 +41,7 @@ pub const TranscriptView = struct {
     /// Optional TrueType font path from config (`pdf.font`), borrowed; null if unset.
     pdf_font_path: ?[]const u8 = null,
 
-    t: tr.Transcript,
+    t: ts.Transcript,
     path: ?[]u8 = null,
 
     rows: *gtk.Box = undefined,
@@ -41,17 +51,17 @@ pub const TranscriptView = struct {
     undo_btn: *gtk.Button = undefined,
     redo_btn: *gtk.Button = undefined,
 
-    entries: std.ArrayList([tr.column_count]*gtk.Entry) = .empty,
+    entries: std.ArrayList([ts.column_count]*gtk.Entry) = .empty,
     cells: std.ArrayList(*Cell) = .empty,
     /// Segment the toolbar actions apply to: the one whose entry was focused last.
     current: usize = 0,
     updating: bool = false,
-    last_hit: ?tr.Transcript.Hit = null,
+    last_hit: ?ts.Transcript.Hit = null,
     pending: Pending = .none,
     force_close: bool = false,
 
     pub fn build(self: *TranscriptView) *gtk.Box {
-        self.t = tr.Transcript.init(self.gpa);
+        self.t = ts.Transcript.init(self.gpa);
         installCss();
 
         const root = gtk.Box.new(.vertical, 6);
@@ -62,34 +72,34 @@ pub const TranscriptView = struct {
         w.setMarginEnd(6);
 
         const bar = gtk.Box.new(.horizontal, 6);
-        _ = self.button(bar, "New", "Start an empty transcript", &onNew);
-        _ = self.button(bar, "Open…", "Open a transcript project (.json)", &onOpen);
-        _ = self.button(bar, "Save", "Save the project", &onSave);
-        _ = self.button(bar, "Save As…", "Save under a new name", &onSaveAs);
-        _ = self.button(bar, "Export text…", "Export plain text", &onExportText);
-        _ = self.button(bar, "Export CSV…", "Export CSV (text, ipa, reio, note)", &onExportCsv);
-        _ = self.button(bar, "Export PDF…", "Export a PDF with the RE_iO font embedded", &onExportPdf);
-        self.undo_btn = self.button(bar, "Undo", "Undo the last change", &onUndo);
-        self.redo_btn = self.button(bar, "Redo", "Redo", &onRedo);
+        _ = self.button(bar, tr("New"), tr("Start an empty transcript"), &onNew);
+        _ = self.button(bar, tr("Open…"), tr("Open a transcript project (.json)"), &onOpen);
+        _ = self.button(bar, tr("Save"), tr("Save the project"), &onSave);
+        _ = self.button(bar, tr("Save As…"), tr("Save under a new name"), &onSaveAs);
+        _ = self.button(bar, tr("Export text…"), tr("Export plain text"), &onExportText);
+        _ = self.button(bar, tr("Export CSV…"), tr("Export CSV (text, ipa, reio, note)"), &onExportCsv);
+        _ = self.button(bar, tr("Export PDF…"), tr("Export a PDF with the RE_iO font embedded"), &onExportPdf);
+        self.undo_btn = self.button(bar, tr("Undo"), tr("Undo the last change"), &onUndo);
+        self.redo_btn = self.button(bar, tr("Redo"), tr("Redo"), &onRedo);
         root.append(bar.as(gtk.Widget));
 
         const bar2 = gtk.Box.new(.horizontal, 6);
-        _ = self.button(bar2, "Add segment", "Insert an empty segment after the current one", &onAdd);
-        _ = self.button(bar2, "Delete segment", "Delete the current segment (undoable)", &onDelete);
-        _ = self.button(bar2, "Insert selected sound", "Insert the sound selected in the Explorer into the current RE_iO cell", &onInsertSelected);
+        _ = self.button(bar2, tr("Add segment"), tr("Insert an empty segment after the current one"), &onAdd);
+        _ = self.button(bar2, tr("Delete segment"), tr("Delete the current segment (undoable)"), &onDelete);
+        _ = self.button(bar2, tr("Insert selected sound"), tr("Insert the sound selected in the Explorer into the current RE_iO cell"), &onInsertSelected);
         self.codes = gtk.Entry.new();
-        self.codes.setPlaceholderText("typing codes, e.g. a111 b111");
+        self.codes.setPlaceholderText(tr("typing codes, e.g. a111 b111").ptr);
         self.codes.as(gtk.Widget).setHexpand(1);
         bar2.append(self.codes.as(gtk.Widget));
-        _ = self.button(bar2, "Insert codes", "Convert typing codes through the loaded dataset and insert them into the current RE_iO cell", &onInsertCodes);
+        _ = self.button(bar2, tr("Insert codes"), tr("Convert typing codes through the loaded dataset and insert them into the current RE_iO cell"), &onInsertCodes);
         root.append(bar2.as(gtk.Widget));
 
         const bar3 = gtk.Box.new(.horizontal, 6);
         self.find_entry = gtk.Entry.new();
-        self.find_entry.setPlaceholderText("find in all tracks");
+        self.find_entry.setPlaceholderText(tr("find in all tracks").ptr);
         self.find_entry.as(gtk.Widget).setHexpand(1);
         bar3.append(self.find_entry.as(gtk.Widget));
-        _ = self.button(bar3, "Find next", "Select the next cell containing the text", &onFind);
+        _ = self.button(bar3, tr("Find next"), tr("Select the next cell containing the text"), &onFind);
         root.append(bar3.as(gtk.Widget));
 
         self.rows = gtk.Box.new(.vertical, 4);
@@ -98,7 +108,7 @@ pub const TranscriptView = struct {
         scroll.as(gtk.Widget).setVexpand(1);
         root.append(scroll.as(gtk.Widget));
 
-        self.status = gtk.Label.new("Tracks are your own input; nothing is converted between them automatically.");
+        self.status = gtk.Label.new(tr("Tracks are your own input; nothing is converted between them automatically.").ptr);
         self.status.setXalign(0);
         self.status.setWrap(1);
         root.append(self.status.as(gtk.Widget));
@@ -143,14 +153,14 @@ pub const TranscriptView = struct {
             const n = gtk.Label.new(fmtOr(&nb, "?", "{d}", .{i + 1}).ptr);
             n.as(gtk.Widget).setSizeRequest(32, -1);
             row.append(n.as(gtk.Widget));
-            var group: [tr.column_count]*gtk.Entry = undefined;
-            for (0..tr.column_count) |ci| {
+            var group: [ts.column_count]*gtk.Entry = undefined;
+            for (0..ts.column_count) |ci| {
                 const e = gtk.Entry.new();
-                e.setPlaceholderText(col_names[ci].ptr);
+                e.setPlaceholderText(colName(ci).ptr);
                 e.as(gtk.Widget).setHexpand(1);
-                if (ci == @backingInt(tr.Column.reio)) e.as(gtk.Widget).addCssClass("reio-glyph");
+                if (ci == @backingInt(ts.Column.reio)) e.as(gtk.Widget).addCssClass("reio-glyph");
                 const z = self.gpa.dupeSentinel(u8, seg.cols[ci], 0) catch {
-                    self.setStatus("Out of memory while building the view.");
+                    self.setStatus(tr("Out of memory while building the view."));
                     return;
                 };
                 defer self.gpa.free(z);
@@ -176,15 +186,15 @@ pub const TranscriptView = struct {
     fn refresh(self: *TranscriptView) void {
         self.undo_btn.as(gtk.Widget).setSensitive(@intFromBool(self.t.canUndo()));
         self.redo_btn.as(gtk.Widget).setSensitive(@intFromBool(self.t.canRedo()));
-        var buf: [512]u8 = undefined;
-        const name = if (self.path) |p| std.fs.path.basename(p) else "untitled";
-        const title = fmtOr(&buf, "RE_iO Studio", "RE_iO Studio: {s}{s}", .{ name, if (self.t.dirty) " *" else "" });
+        var buf: [1024]u8 = undefined;
+        const name = if (self.path) |p| std.fs.path.basename(p) else tr("untitled");
+        const title = i18n.fmt(&buf, tr("RE_iO Studio: {name}{dirty}"), .{ .name = name, .dirty = if (self.t.dirty) " *" else "" });
         self.window.setTitle(title.ptr);
     }
 
     fn setStatus(self: *TranscriptView, text: []const u8) void {
-        var buf: [1024]u8 = undefined;
-        self.status.setText(fmtOr(&buf, "(message too long)", "{s}", .{text}).ptr);
+        var buf: [2048]u8 = undefined;
+        self.status.setText(fmtOr(&buf, tr("(message too long)"), "{s}", .{text}).ptr);
     }
 
     fn onChanged(e: *gtk.Entry, cell: *Cell) callconv(.c) void {
@@ -193,8 +203,8 @@ pub const TranscriptView = struct {
         const text = std.mem.span(e.as(gtk.Editable).getText());
         self.t.setCell(cell.seg, cell.col, text) catch |err| {
             self.setStatus(switch (err) {
-                error.CellTooLong => "That cell is too long (limit 64 KiB); the change was not kept.",
-                else => "The change could not be recorded.",
+                error.CellTooLong => tr("That cell is too long (limit 64 KiB); the change was not kept."),
+                else => tr("The change could not be recorded."),
             });
             return;
         };
@@ -208,17 +218,17 @@ pub const TranscriptView = struct {
     // ---- toolbar actions ----
 
     fn onUndo(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
-        self.t.undo() catch return self.setStatus("Undo failed (out of memory).");
+        self.t.undo() catch return self.setStatus(tr("Undo failed (out of memory)."));
         self.rebuild();
     }
     fn onRedo(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
-        self.t.redo() catch return self.setStatus("Redo failed (out of memory).");
+        self.t.redo() catch return self.setStatus(tr("Redo failed (out of memory)."));
         self.rebuild();
     }
 
     fn onAdd(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
         const at = if (self.t.segments.items.len == 0) 0 else self.current + 1;
-        self.t.insertSegment(at) catch |e| return self.setStatus(if (e == error.TooManySegments) "Too many segments." else "Could not add a segment.");
+        self.t.insertSegment(at) catch |e| return self.setStatus(if (e == error.TooManySegments) tr("Too many segments.") else tr("Could not add a segment."));
         self.current = at;
         self.rebuild();
         self.focusCell(at, .text);
@@ -226,12 +236,12 @@ pub const TranscriptView = struct {
 
     fn onDelete(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
         if (self.t.segments.items.len == 0) return;
-        self.t.deleteSegment(self.current) catch return self.setStatus("Could not delete the segment.");
+        self.t.deleteSegment(self.current) catch return self.setStatus(tr("Could not delete the segment."));
         self.rebuild();
-        self.setStatus("Segment deleted. Undo restores it.");
+        self.setStatus(tr("Segment deleted. Undo restores it."));
     }
 
-    fn focusCell(self: *TranscriptView, seg: usize, col: tr.Column) void {
+    fn focusCell(self: *TranscriptView, seg: usize, col: ts.Column) void {
         if (seg >= self.entries.items.len) return;
         _ = self.entries.items[seg][@backingInt(col)].as(gtk.Widget).grabFocus();
     }
@@ -240,11 +250,11 @@ pub const TranscriptView = struct {
     /// there is none). The entry's `changed` signal records the edit.
     fn insertIntoReio(self: *TranscriptView, text: [:0]const u8) void {
         if (self.t.segments.items.len == 0) {
-            self.t.insertSegment(0) catch return self.setStatus("Could not add a segment.");
+            self.t.insertSegment(0) catch return self.setStatus(tr("Could not add a segment."));
             self.current = 0;
             self.rebuild();
         }
-        const e = self.entries.items[self.current][@backingInt(tr.Column.reio)];
+        const e = self.entries.items[self.current][@backingInt(ts.Column.reio)];
         const ed = e.as(gtk.Editable);
         var pos: c_int = ed.getPosition();
         ed.insertText(text.ptr, -1, &pos);
@@ -253,30 +263,33 @@ pub const TranscriptView = struct {
     }
 
     fn onInsertSelected(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
-        const sel = self.browser.selected orelse return self.setStatus("Select a sound in the Explorer first.");
+        const sel = self.browser.selected orelse return self.setStatus(tr("Select a sound in the Explorer first."));
         const cp = self.browser.ds.sounds[sel].codepoint;
         var u: [5]u8 = std.mem.zeroes([5]u8);
         _ = std.unicode.utf8Encode(cp, u[0..4]) catch return;
         self.insertIntoReio(@ptrCast(u[0..std.mem.indexOfScalar(u8, &u, 0).? :0]));
-        self.setStatus("Inserted the selected sound.");
+        self.setStatus(tr("Inserted the selected sound."));
     }
 
     fn onInsertCodes(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
         const input = std.mem.span(self.codes.as(gtk.Editable).getText());
         if (input.len == 0) return;
-        const conv = reio.transcript.convertTypingCodes(self.gpa, self.browser.ds, input) catch return self.setStatus("Out of memory.");
+        const conv = reio.transcript.convertTypingCodes(self.gpa, self.browser.ds, input) catch return self.setStatus(tr("Out of memory."));
         defer conv.deinit(self.gpa);
-        const z = self.gpa.dupeSentinel(u8, conv.text, 0) catch return self.setStatus("Out of memory.");
+        const z = self.gpa.dupeSentinel(u8, conv.text, 0) catch return self.setStatus(tr("Out of memory."));
         defer self.gpa.free(z);
         self.insertIntoReio(z);
         if (conv.unresolved.len == 0) {
-            self.setStatus("Inserted.");
+            self.setStatus(tr("Inserted."));
         } else {
-            var buf: [768]u8 = undefined;
+            var buf: [1536]u8 = undefined;
             var w: std.Io.Writer = .fixed(&buf);
-            w.writeAll("Kept as typed (not a typing code in this dataset):") catch {};
+            w.writeAll(tr("Kept as typed (not a typing code in this dataset):")) catch {};
             for (conv.unresolved[0..@min(conv.unresolved.len, 8)]) |u| w.print(" {s}", .{u}) catch {};
-            if (conv.unresolved.len > 8) w.print(" and {d} more", .{conv.unresolved.len - 8}) catch {};
+            if (conv.unresolved.len > 8) {
+                var nb: [256]u8 = undefined;
+                w.print(" {s}", .{i18n.fmt(&nb, tr("and {n} more"), .{ .n = conv.unresolved.len - 8 })}) catch {};
+            }
             self.setStatus(w.buffered());
         }
     }
@@ -284,10 +297,10 @@ pub const TranscriptView = struct {
     fn onFind(_: *gtk.Button, self: *TranscriptView) callconv(.c) void {
         const needle = std.mem.span(self.find_entry.as(gtk.Editable).getText());
         var seg: usize = 0;
-        var col: tr.Column = .text;
+        var col: ts.Column = .text;
         if (self.last_hit) |h| {
             seg = h.seg;
-            if (@backingInt(h.col) + 1 < tr.column_count) {
+            if (@backingInt(h.col) + 1 < ts.column_count) {
                 col = @fromBackingInt(@intCast(@backingInt(h.col) + 1));
             } else {
                 seg += 1;
@@ -299,9 +312,9 @@ pub const TranscriptView = struct {
         if (hit) |h| {
             self.current = h.seg;
             self.focusCell(h.seg, h.col);
-            var buf: [64]u8 = undefined;
-            self.setStatus(std.fmt.bufPrint(&buf, "Found in segment {d}, {s}.", .{ h.seg + 1, col_names[@backingInt(h.col)] }) catch "Found.");
-        } else self.setStatus("Not found.");
+            var buf: [256]u8 = undefined;
+            self.setStatus(i18n.fmt(&buf, tr("Found in segment {seg}, {track}."), .{ .seg = h.seg + 1, .track = colName(@backingInt(h.col)) }));
+        } else self.setStatus(tr("Not found."));
     }
 
     // ---- files ----
@@ -317,13 +330,13 @@ pub const TranscriptView = struct {
         switch (what) {
             .new => {
                 self.t.deinit();
-                self.t = tr.Transcript.init(self.gpa);
+                self.t = ts.Transcript.init(self.gpa);
                 if (self.path) |p| self.gpa.free(p);
                 self.path = null;
                 self.last_hit = null;
                 self.current = 0;
                 self.rebuild();
-                self.setStatus("New transcript.");
+                self.setStatus(tr("New transcript."));
             },
             .open => self.showFileDialog(.open),
             .close => {
@@ -336,9 +349,9 @@ pub const TranscriptView = struct {
     /// Runs `what` now if nothing is unsaved; otherwise asks first.
     fn confirmDiscard(self: *TranscriptView, what: Discard) void {
         if (!self.t.dirty) return self.proceed(what);
-        const ask = gtk.AlertDialog.new("Discard unsaved changes?");
-        ask.setDetail("The transcript has changes that were not saved. Choose Cancel, then Save, to keep them.");
-        ask.setButtons(@ptrCast(&[_]?[*:0]const u8{ "Cancel", "Discard changes", null }));
+        const ask = gtk.AlertDialog.new(tr("Discard unsaved changes?").ptr);
+        ask.setDetail(tr("The transcript has changes that were not saved. Choose Cancel, then Save, to keep them.").ptr);
+        ask.setButtons(@ptrCast(&[_]?[*:0]const u8{ tr("Cancel").ptr, tr("Discard changes").ptr, null }));
         ask.setCancelButton(0);
         ask.setDefaultButton(0);
         const ctx = self.gpa.create(DiscardCtx) catch return;
@@ -377,26 +390,26 @@ pub const TranscriptView = struct {
         self.pending = kind;
         switch (kind) {
             .open => {
-                dlg.setTitle("Open transcript");
+                dlg.setTitle(tr("Open transcript").ptr);
                 dlg.open(self.window, null, &onFileChosen, self);
             },
             .save_as => {
-                dlg.setTitle("Save transcript");
+                dlg.setTitle(tr("Save transcript").ptr);
                 dlg.setInitialName("transcript.json");
                 dlg.save(self.window, null, &onFileChosen, self);
             },
             .export_text => {
-                dlg.setTitle("Export plain text");
+                dlg.setTitle(tr("Export plain text").ptr);
                 dlg.setInitialName("transcript.txt");
                 dlg.save(self.window, null, &onFileChosen, self);
             },
             .export_pdf => {
-                dlg.setTitle("Export PDF");
+                dlg.setTitle(tr("Export PDF").ptr);
                 dlg.setInitialName("transcript.pdf");
                 dlg.save(self.window, null, &onFileChosen, self);
             },
             .export_csv => {
-                dlg.setTitle("Export CSV");
+                dlg.setTitle(tr("Export CSV").ptr);
                 dlg.setInitialName("transcript.csv");
                 dlg.save(self.window, null, &onFileChosen, self);
             },
@@ -415,7 +428,7 @@ pub const TranscriptView = struct {
             return;
         };
         defer file.as(gobject.Object).unref();
-        const cpath = file.getPath() orelse return self.setStatus("That location has no local path.");
+        const cpath = file.getPath() orelse return self.setStatus(tr("That location has no local path."));
         defer @import("glib2").free(cpath);
         const path = std.mem.span(cpath);
         switch (kind) {
@@ -428,8 +441,8 @@ pub const TranscriptView = struct {
         }
     }
 
-    fn datasetRef(self: *TranscriptView, hex: *[64]u8) tr.DatasetRef {
-        hex.* = tr.hexChecksum(self.browser.ds.checksum);
+    fn datasetRef(self: *TranscriptView, hex: *[64]u8) ts.DatasetRef {
+        hex.* = ts.hexChecksum(self.browser.ds.checksum);
         return .{ .source = self.browser.source, .sha256 = hex };
     }
 
@@ -452,8 +465,8 @@ pub const TranscriptView = struct {
 
     fn exportPdf(self: *TranscriptView, path: []const u8) void {
         const body: ?[]u8 = if (self.pdf_font_path) |fp| files.readAll(self.gpa, self.io, fp) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Not exported: cannot read the PDF font {s}: {t}.", .{ fp, e }) catch "Not exported: cannot read the PDF font.");
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Not exported: cannot read the PDF font {path}: {err}."), .{ .path = fp, .err = @errorName(e) }));
         } else null;
         defer if (body) |b| self.gpa.free(b);
         var rep: pdf_export.Report = .{};
@@ -462,28 +475,32 @@ pub const TranscriptView = struct {
             .body_font = body,
             .title = self.t.title,
         }, &rep) catch |e| {
-            var buf: [800]u8 = undefined;
+            var buf: [1600]u8 = undefined;
             return self.setStatus(switch (e) {
-                error.UncoveredText => std.fmt.bufPrint(&buf, "Not exported: segment {d}, {s} contains U+{X:0>4}, which no available PDF font can draw. Set pdf.font in the configuration file (see reio-studio-config(5)) to a TrueType font that covers it. Nothing was changed or dropped.", .{ rep.segment + 1, col_names[@backingInt(rep.column)], rep.character }) catch "Not exported: a character cannot be drawn.",
-                error.FontRefused => "Not exported: a font was refused (not a usable TrueType font, or it forbids embedding).",
-                else => std.fmt.bufPrint(&buf, "Not exported: {t}.", .{e}) catch "Not exported.",
+                error.UncoveredText => blk: {
+                    var cp: [16]u8 = undefined;
+                    const cps = std.fmt.bufPrint(&cp, "U+{X:0>4}", .{rep.character}) catch "";
+                    break :blk i18n.fmt(&buf, tr("Not exported: segment {seg}, {track} contains {cp}, which no available PDF font can draw. Set pdf.font in the configuration file (see reio-studio-config(5)) to a TrueType font that covers it. Nothing was changed or dropped."), .{ .seg = rep.segment + 1, .track = colName(@backingInt(rep.column)), .cp = cps });
+                },
+                error.FontRefused => tr("Not exported: a font was refused (not a usable TrueType font, or it forbids embedding)."),
+                else => i18n.fmt(&buf, tr("Not exported: {err}."), .{ .err = @errorName(e) }),
             });
         };
         defer self.gpa.free(bytes);
         files.writeAtomic(self.io, path, bytes) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Not exported: {t} ({s}).", .{ e, path }) catch "Not exported.");
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Not exported: {err} ({path})."), .{ .err = @errorName(e), .path = path }));
         };
-        self.setStatus("Exported PDF (RE_iO Script font embedded; only the glyphs used are stored).");
+        self.setStatus(tr("Exported PDF (RE_iO Script font embedded; only the glyphs used are stored)."));
     }
 
     fn saveTo(self: *TranscriptView, path: []const u8) void {
         var hex: [64]u8 = undefined;
-        const json = tr.toJson(self.gpa, &self.t, self.datasetRef(&hex)) catch return self.setStatus("Out of memory while saving.");
+        const json = ts.toJson(self.gpa, &self.t, self.datasetRef(&hex)) catch return self.setStatus(tr("Out of memory while saving."));
         defer self.gpa.free(json);
         files.writeAtomic(self.io, path, json) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Not saved: {t} ({s}). Your work is still open and any existing file is unchanged.", .{ e, path }) catch "Not saved.");
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Not saved: {err} ({path}). Your work is still open and any existing file is unchanged."), .{ .err = @errorName(e), .path = path }));
         };
         const owned = self.gpa.dupe(u8, path) catch null;
         if (owned) |o| {
@@ -492,28 +509,28 @@ pub const TranscriptView = struct {
         }
         self.t.markSaved();
         self.refresh();
-        self.setStatus("Saved.");
+        self.setStatus(tr("Saved."));
     }
 
     fn exportTo(self: *TranscriptView, path: []const u8, csv: bool) void {
-        const data = (if (csv) tr.toCsv(self.gpa, &self.t) else tr.toPlainText(self.gpa, &self.t)) catch return self.setStatus("Out of memory while exporting.");
+        const data = (if (csv) ts.toCsv(self.gpa, &self.t) else ts.toPlainText(self.gpa, &self.t)) catch return self.setStatus(tr("Out of memory while exporting."));
         defer self.gpa.free(data);
         files.writeAtomic(self.io, path, data) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Not exported: {t} ({s}).", .{ e, path }) catch "Not exported.");
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Not exported: {err} ({path})."), .{ .err = @errorName(e), .path = path }));
         };
-        self.setStatus(if (csv) "Exported CSV. Glyphs are private-use characters: they display only with the RE_iO Script font." else "Exported text. Glyphs are private-use characters: they display only with the RE_iO Script font.");
+        self.setStatus(if (csv) tr("Exported CSV. Glyphs are private-use characters: they display only with the RE_iO Script font.") else tr("Exported text. Glyphs are private-use characters: they display only with the RE_iO Script font."));
     }
 
     fn openPath(self: *TranscriptView, path: []const u8) void {
         const bytes = files.readAll(self.gpa, self.io, path) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "Cannot read {s}: {t}", .{ path, e }) catch "Cannot read the file.");
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("Cannot read {path}: {err}"), .{ .path = path, .err = @errorName(e) }));
         };
         defer self.gpa.free(bytes);
-        var loaded = tr.fromJson(self.gpa, bytes) catch |e| {
-            var buf: [600]u8 = undefined;
-            return self.setStatus(std.fmt.bufPrint(&buf, "{s} is not a usable transcript project ({t}). Nothing was changed.", .{ path, e }) catch "Not a usable project.");
+        var loaded = ts.fromJson(self.gpa, bytes) catch |e| {
+            var buf: [1200]u8 = undefined;
+            return self.setStatus(i18n.fmt(&buf, tr("{path} is not a usable transcript project ({err}). Nothing was changed."), .{ .path = path, .err = @errorName(e) }));
         };
         const mismatch = loaded.datasetMismatch(self.browser.ds);
         const src = self.gpa.dupe(u8, loaded.dataset_source) catch "";
@@ -530,9 +547,9 @@ pub const TranscriptView = struct {
         self.current = 0;
         self.rebuild();
         if (mismatch) {
-            var buf: [768]u8 = undefined;
-            self.setStatus(std.fmt.bufPrint(&buf, "Opened. Warning: this project was made against a different dataset revision ({s}, checksum differs or is unknown); glyph meanings may differ.", .{src}) catch "Opened. Warning: different dataset revision.");
-        } else self.setStatus("Opened.");
+            var buf: [1536]u8 = undefined;
+            self.setStatus(i18n.fmt(&buf, tr("Opened. Warning: this project was made against a different dataset revision ({source}, checksum differs or is unknown); glyph meanings may differ."), .{ .source = src }));
+        } else self.setStatus(tr("Opened."));
     }
 };
 

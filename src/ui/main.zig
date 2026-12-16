@@ -22,7 +22,7 @@ const ui = struct {
     const AudioView = @import("audio_view.zig").AudioView;
 };
 
-const version = "0.0.2";
+const version = "0.0.3";
 
 const help_text =
     \\Usage: reio-studio [-h | --help] [-V | --version] [DATASET.csv]
@@ -92,21 +92,21 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
             tview_built = true;
             const tbox = tview.build();
             const notebook = gtk.Notebook.new();
-            _ = notebook.appendPage(root.as(gtk.Widget), gtk.Label.new("Explorer").as(gtk.Widget));
-            _ = notebook.appendPage(tbox.as(gtk.Widget), gtk.Label.new("Transcription").as(gtk.Widget));
+            _ = notebook.appendPage(root.as(gtk.Widget), gtk.Label.new(tr("Explorer").ptr).as(gtk.Widget));
+            _ = notebook.appendPage(tbox.as(gtk.Widget), gtk.Label.new(tr("Transcription").ptr).as(gtk.Widget));
             aview = .{ .gpa = browser_gpa, .browser = &browser };
             if (aview.build()) |abox| {
                 aview_built = true;
-                _ = notebook.appendPage(abox.as(gtk.Widget), gtk.Label.new("Atlas").as(gtk.Widget));
+                _ = notebook.appendPage(abox.as(gtk.Widget), gtk.Label.new(tr("Atlas").ptr).as(gtk.Widget));
             } else |e| std.debug.print("reio-studio: cannot build the atlas: {t}\n", .{e});
             cview = .{ .gpa = browser_gpa, .browser = &browser, .font_path = font_copy_path };
             const cbox = cview.build();
             cview_built = true;
-            _ = notebook.appendPage(cbox.as(gtk.Widget), gtk.Label.new("Characters").as(gtk.Widget));
+            _ = notebook.appendPage(cbox.as(gtk.Widget), gtk.Label.new(tr("Characters").ptr).as(gtk.Widget));
             pview = .{ .gpa = browser_gpa, .io = browser_io, .browser = &browser };
             const pbox = pview.build();
             pview_built = true;
-            _ = notebook.appendPage(pbox.as(gtk.Widget), gtk.Label.new("Practice").as(gtk.Widget));
+            _ = notebook.appendPage(pbox.as(gtk.Widget), gtk.Label.new(tr("Practice").ptr).as(gtk.Widget));
             audio_view = .{
                 .gpa = browser_gpa,
                 .io = browser_io,
@@ -120,11 +120,11 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
             };
             const audio_box = audio_view.build();
             audio_built = true;
-            _ = notebook.appendPage(audio_box.as(gtk.Widget), gtk.Label.new("Audio").as(gtk.Widget));
+            _ = notebook.appendPage(audio_box.as(gtk.Widget), gtk.Label.new(tr("Audio").ptr).as(gtk.Widget));
             dview = .{ .gpa = browser_gpa, .io = browser_io, .window = win, .store_path = dictionary_path };
             dview_built = true;
             const dbox = dview.build();
-            _ = notebook.appendPage(dbox.as(gtk.Widget), gtk.Label.new("Dictionary").as(gtk.Widget));
+            _ = notebook.appendPage(dbox.as(gtk.Widget), gtk.Label.new(tr("Dictionary").ptr).as(gtk.Widget));
             win.setChild(notebook.as(gtk.Widget));
         } else |e| {
             std.debug.print("reio-studio: cannot build the view: {t}\n", .{e});
@@ -134,9 +134,8 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
         const status = gtk.Label.new(null);
         status.setXalign(0);
         status.setWrap(1);
-        var buf: [1024]u8 = undefined;
-        const text = fmtZ(&buf, "No dataset loaded. {s}\nGive a CSV file as an argument or set dataset.path in " ++
-            "the configuration file (see reio-studio-config(5)).", .{state.problem}) orelse "No dataset loaded.";
+        var buf: [2048]u8 = undefined;
+        const text = i18n.fmt(&buf, tr("No dataset loaded. {problem}\nGive a CSV file as an argument or set dataset.path in the configuration file (see reio-studio-config(5))."), .{ .problem = state.problem });
         status.setText(text.ptr);
         win.setChild(status.as(gtk.Widget));
     }
@@ -163,11 +162,24 @@ fn audioDir(init: std.process.Init, configured: ?[]const u8, kind: paths.Kind, k
     return paths.resolve(init.arena.allocator(), builtin.os.tag, init.environ_map, kind);
 }
 
+/// `text` (a translation) with its `{name}` placeholders filled from `args`, in a copy owned by
+/// `alloc`; null when out of memory.
+fn problemText(alloc: std.mem.Allocator, text: []const u8, args: anytype) ?[]const u8 {
+    var buf: [2048]u8 = undefined;
+    return alloc.dupe(u8, i18n.fmt(&buf, text, args)) catch null;
+}
+
 /// Parses `bytes` into `state`; on failure fills `state.problem`. `source` is shown to the user.
 fn loadBytes(init: std.process.Init, bytes: []const u8, source: []const u8) void {
     var diag: reio.dataset.Diagnostic = .{};
     state.dataset = reio.dataset.parse(init.gpa, bytes, &diag) catch |e| {
-        state.problem = std.fmt.allocPrint(init.arena.allocator(), "{s} rejected ({t}): record {d}, field '{s}': {s}", .{ source, e, diag.record, diag.field, diag.message }) catch "Dataset rejected.";
+        state.problem = problemText(init.arena.allocator(), tr("{source} rejected ({error}): record {record}, field '{field}': {message}"), .{
+            .source = source,
+            .@"error" = @errorName(e),
+            .record = diag.record,
+            .field = diag.field,
+            .message = diag.message,
+        }) orelse tr("Dataset rejected.");
         return;
     };
     state.source = init.arena.allocator().dupe(u8, source) catch "dataset";
@@ -175,7 +187,7 @@ fn loadBytes(init: std.process.Init, bytes: []const u8, source: []const u8) void
 
 fn loadDataset(init: std.process.Init, path: []const u8) void {
     const bytes = std.Io.Dir.cwd().readFileAlloc(init.io, path, init.gpa, .limited(reio.dataset.max_input_bytes)) catch |e| {
-        state.problem = std.fmt.allocPrint(init.arena.allocator(), "Cannot read {s}: {t}", .{ path, e }) catch "Cannot read dataset file.";
+        state.problem = problemText(init.arena.allocator(), tr("Cannot read {path}: {error}"), .{ .path = path, .@"error" = @errorName(e) }) orelse tr("Cannot read dataset file.");
         return;
     };
     defer init.gpa.free(bytes);
@@ -261,6 +273,9 @@ pub fn main(init: std.process.Init) !void {
         } else operand = arg;
     }
 
+    // Before anything that can fail with a message shown in the window.
+    i18n.init(init.io, init.arena.allocator(), init.environ_map);
+
     var cfg: config.Config = .{};
     defer cfg.deinit(init.gpa);
     if (try configPath(init.gpa, init.environ_map)) |cp| {
@@ -270,10 +285,10 @@ pub fn main(init: std.process.Init) !void {
             var mbuf: [256]u8 = undefined;
             var msg: []const u8 = "";
             if (config.parse(init.gpa, text, &mbuf, &msg)) |c| cfg = c else |e| {
-                state.problem = std.fmt.allocPrint(init.arena.allocator(), "Config {s}: {t}: {s}.", .{ cp, e, msg }) catch "Bad config.";
+                state.problem = problemText(init.arena.allocator(), tr("Config {path}: {error}: {message}."), .{ .path = cp, .@"error" = @errorName(e), .message = msg }) orelse tr("Bad config.");
             }
         } else |e| if (e != error.FileNotFound) {
-            state.problem = std.fmt.allocPrint(init.arena.allocator(), "Cannot read config {s}: {t}.", .{ cp, e }) catch "Bad config.";
+            state.problem = problemText(init.arena.allocator(), tr("Cannot read config {path}: {error}."), .{ .path = cp, .@"error" = @errorName(e) }) orelse tr("Bad config.");
         }
     }
     browser_arena = init.arena.allocator();
@@ -288,12 +303,11 @@ pub fn main(init: std.process.Init) !void {
     if (init.environ_map.get("REIO_STUDIO_AUDIO")) |v| {
         if (std.mem.eql(u8, v, "null")) audio_settings.device = .null_device;
     }
-    i18n.init(init.io, init.arena.allocator(), init.environ_map);
     registerBundledFont(init);
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);
     } else if (state.problem.len == 0) {
-        loadBytes(init, @embedFile("bundled-csv"), "bundled RE_iO Script data (upstream v0.0.4)");
+        loadBytes(init, @embedFile("bundled-csv"), tr("bundled RE_iO Script data (upstream v0.0.4)"));
     }
     defer if (state.dataset) |*d| d.deinit();
 
