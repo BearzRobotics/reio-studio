@@ -8,6 +8,7 @@ Read offline. Everything here describes behaviour that exists unless it says "no
 | `sound-explorer.md` | Search, filters, compare, copy |
 | `sound-atlas.md` | Property grid and sound lists |
 | `transcription.md` | Four-track transcripts, glyph entry, export, PDF |
+| `audio.md` | Play clips, record your own voice, add clips with their licence |
 | `practice.md` | Text exercises from the table (no audio) |
 | `dictionary.md` | Word entries, import and export, backups |
 | `command-line.md` | The `reio-cli` command (experimental) |
@@ -15,4 +16,4 @@ Read offline. Everything here describes behaviour that exists unless it says "no
 | `theming.md` | Themes, DKDE, program CSS |
 | `troubleshooting.md` | Messages, causes, recovery |
 
-Not implemented yet: audio playback and recording. Reference pages: `docs/manpages/`. Windows status: `docs/windows.md`. Data: `docs/data/`.
+Not implemented yet: bundled reference audio and audio-based exercises. Reference pages: `docs/manpages/`. Windows status: `docs/windows.md`. Data: `docs/data/`.

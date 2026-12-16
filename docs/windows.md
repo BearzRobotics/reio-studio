@@ -50,3 +50,7 @@ Output is UTF-8 with LF line ends. RE_iO glyphs are private-use characters. The 
 ## Known risks to resolve
 
 Console encoding; font registration through the GTK Windows backend; Windows long paths (over 260 characters) in saved files; atomic replace on network or synced folders; GTK runtime packaging and its licences (to be recorded in `NOTICE` when bundled).
+
+## Audio on Windows (not verified)
+
+The audio backend (miniaudio) uses WASAPI on Windows and compiles for the Windows target; its non-GUI tests (WAV, clip manifest, store, null-device playback and recording) pass under Wine. **Not verified:** a real microphone or speaker on Windows, the Windows microphone privacy prompt behaviour, and the GUI itself. Default folders are under `%LOCALAPPDATA%\reio-studio\` (`recordings`, `clips`).

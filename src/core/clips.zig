@@ -376,3 +376,14 @@ test "checksum matching" {
     a.sha256 = "";
     try t.expect(!matchesChecksum(a, data));
 }
+
+test "documentation example parses (docs/manpages/reio-clips.5.md)" {
+    var diag: usize = 0;
+    var lib = try fromJson(t.allocator, @embedFile("doc-clips-example"), &diag);
+    defer lib.deinit();
+    try t.expectEqual(@as(usize, 2), lib.clips.items.len);
+    try t.expectEqual(Kind.reference, lib.clips.items[0].kind);
+    try t.expectEqualStrings("CC0-1.0", lib.clips.items[0].licence);
+    try t.expectEqual(Kind.recording, lib.clips.items[1].kind);
+    try t.expectEqualStrings("U+E000", lib.clips.items[1].sound);
+}

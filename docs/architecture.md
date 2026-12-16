@@ -28,7 +28,12 @@ Arrows point from user to dependency: `ui` may import `app` and `core`; `app` ma
 | transcript | `src/core/transcript.zig` | Segments with four tracks, snapshot undo/redo (200 steps), find, typing-code conversion through the dataset, project JSON v1, text and CSV export |
 | dictionary | `src/core/dictionary.zig` | Entries (several pronunciations, origin `user`/`imported`), search, JSON v1, import preview and explicit policies |
 | practice | `src/core/practice.zig` | Seeded generator for identify, compare and construct questions from dataset fields; answer checking; no I/O, no state saved |
+| wav | `src/core/wav.zig` | Bounds-checked 16-bit PCM WAV reader and writer; no I/O |
+| clips | `src/core/clips.zig` | Clip manifest (`reio-clips` v1): provenance validation, library, JSON; no I/O |
+| audio | `src/app/audio.zig` + `third_party/audio/ra.c`, `third_party/miniaudio/` | Non-blocking playback and capture over miniaudio (C); polled, never calls back into Zig |
+| recordings | `src/app/recordings.zig` | On-disk clip store: atomic writes, manifest, checksum-checked loading |
 | practice_view | `src/ui/practice_view.zig` | Practice tab: question display, retry, reveal, session counts |
+| audio_view | `src/ui/audio_view.zig` | Audio tab: record, play, delete, add a clip with provenance; a 50 ms timer polls the devices |
 | config | `src/app/config.zig` | `config.toml` via toml-zig with tight limits |
 | paths | `src/app/paths.zig` | Per-OS file locations (XDG on Linux, `%APPDATA%`/`%LOCALAPPDATA%` on Windows); the only place that knows them |
 | files | `src/app/files.zig` | Atomic write (temp file, flush, rename) and bounded read (8 MiB) |
@@ -99,6 +104,8 @@ Everything, including file I/O, runs on the GTK main thread. File sizes are boun
 | Transcript project | user-chosen file | Save / Save As (atomic) | message in window; old file untouched; work stays open |
 | Text / CSV / PDF export | user-chosen file | Export (atomic) | message names the reason; PDF fails before writing if a character cannot be drawn |
 | Dictionary store | `$XDG_DATA_HOME/reio-studio/dictionary.json` | after every change (atomic) | message; entry stays in window; use Export |
+| Recordings | `$XDG_DATA_HOME/reio-studio/recordings/` (`library.json` + WAV) | when a recording stops (WAV first, then manifest, both atomic) | message; recording lost; manifest never overwritten if unreadable |
+| Clip library | `$XDG_DATA_HOME/reio-studio/clips/` | when a clip is added or deleted | message; nothing half-written |
 | Font cache copy | `$XDG_CACHE_HOME/reio-studio/REiO-Script.ttf` | every start | stderr message; font notice in window |
 | Config | `$XDG_CONFIG_HOME/reio-studio/config.toml` | never written by the program | n/a |
 
@@ -112,4 +119,4 @@ The program uses GTK's system theme and nothing else; it ships one small applica
 
 ## Not implemented (planned in `ai/SPECS.md`)
 
-Audio playback and recording (7.5), later research tools (7.6), the remaining parts of section 8 (stable syntax review, desktop entry, icon, installed manual pages, completions), a dataset chooser in the GUI, token-level transcript alignment, installation files (desktop entry, icon, packaging), DKDE-specific theme adapter.
+Audio-based exercises, a device chooser, bundled reference clips and a reviewed sound-to-clip mapping (7.5), later research tools (7.6), the remaining parts of section 8 (stable syntax review, desktop entry, icon, installed manual pages, completions), a dataset chooser in the GUI, token-level transcript alignment, installation files (desktop entry, icon, packaging), DKDE-specific theme adapter.

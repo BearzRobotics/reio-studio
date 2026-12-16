@@ -20,7 +20,7 @@ pub fn build(b: *std.Build) void {
     }
 
     // Documentation examples (verified by tests; docs quote these files).
-    inline for (.{ "dictionary-example", "transcript-example" }) |name| {
+    inline for (.{ "dictionary-example", "transcript-example", "clips-example" }) |name| {
         core.addAnonymousImport("doc-" ++ name, .{
             .root_source_file = b.path("test/fixtures/synthetic/" ++ name ++ ".json"),
         });

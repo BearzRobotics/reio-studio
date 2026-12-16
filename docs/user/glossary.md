@@ -28,3 +28,14 @@ Plain-language meanings first. Terms in *italics* after a dash are synonyms you 
 | **Pin / compare** | Keep one sound to see how another differs from it | |
 
 Note on "phoneme": the program does not decide what is a phoneme in any language; it lists sounds and labels only.
+
+## Audio terms
+
+**Clip** (also: recording, sample, sound file)
+: One WAV audio file listed in a clip library with its details. A *recording* is a clip you made in this program; a *reference clip* was made by someone else and carries its author, source and licence.
+
+**Clip library**
+: A folder with WAV files and a `library.json` manifest (`reio-clips(5)`).
+
+**Not reviewed** (status of a clip-to-sound link)
+: Someone claimed the clip shows a given sound; no reviewer has confirmed it. This is the status of every link the program creates.

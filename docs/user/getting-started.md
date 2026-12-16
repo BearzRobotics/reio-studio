@@ -36,7 +36,7 @@ The program defines no shortcuts of its own. Standard GTK keys work: **Tab** and
 
 ## Expected result of the first run
 
-A window titled "RE_iO Studio" with four tabs: Explorer, Transcription, Atlas, Dictionary. The Explorer says "bundled RE_iO Script data (upstream v0.0.4): 2268 sounds, 566 marked attested by upstream …" and "Showing 2268 of 2268 sounds". If the font notice appears instead of glyphs, see `troubleshooting.md`.
+A window titled "RE_iO Studio" with six tabs: Explorer, Transcription, Atlas, Practice, Audio, Dictionary. The Explorer says "bundled RE_iO Script data (upstream v0.0.4): 2268 sounds, 566 marked attested by upstream …" and "Showing 2268 of 2268 sounds". If the font notice appears instead of glyphs, see `troubleshooting.md`.
 
 ## Safe export and the private-use font requirement
 

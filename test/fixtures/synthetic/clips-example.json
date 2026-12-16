@@ -1,0 +1,38 @@
+{
+  "format": "reio-clips",
+  "version": 1,
+  "clips": [
+    {
+      "id": "example-tone",
+      "kind": "reference",
+      "file": "clips/example-tone.wav",
+      "title": "Example tone",
+      "sound": "",
+      "sound_review": "unreviewed",
+      "source_label": "",
+      "author": "Example Author",
+      "source_url": "https://example.invalid/example-tone",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "created": "",
+      "notes": "A made-up entry for the manual; no such file exists."
+    },
+    {
+      "id": "rec-20261215-193000-1",
+      "kind": "recording",
+      "file": "rec-20261215-193000-1.wav",
+      "title": "",
+      "sound": "U+E000",
+      "sound_review": "unreviewed",
+      "source_label": "",
+      "author": "",
+      "source_url": "",
+      "licence": "",
+      "licence_url": "",
+      "sha256": "",
+      "created": "2026-12-15T19:30:00Z",
+      "notes": ""
+    }
+  ]
+}

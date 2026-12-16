@@ -12,7 +12,7 @@ reio-studio - explore, compare and transcribe sounds of the RE_iO script (pre-al
 
 Starts the graphical program for people who want to look up sounds of the RE_iO script, compare them by property, write transcripts, and keep a word list. It works offline, reads a glyph table (the bundled one unless you name another), and does not use the network. It does not convert between writing systems: no IPA mapping exists in the data, and nothing here is reviewed by the script's designer.
 
-The window has five tabs. Details for each are in the user guide pages named below.
+The window has six tabs. Details for each are in the user guide pages named below.
 
 | Tab | Purpose | Guide |
 |---|---|---|
@@ -20,6 +20,7 @@ The window has five tabs. Details for each are in the user guide pages named bel
 | Transcription | Four-track transcripts, glyph and typing-code insertion, find, undo/redo, export text, CSV and PDF | `docs/user/transcription.md`, `reio-transcript(5)` |
 | Atlas | Grid of sounds by manner and place family; lists the sounds of a cell and says what material is missing | `docs/user/sound-atlas.md` |
 | Practice | Three text exercises (identify the glyph, compare two sounds, type the typing code) with retry and explanations; session counts only | `docs/user/practice.md` |
+| Audio | Play clips (none are included) and your own recordings; record from the microphone on an explicit press; every clip shows author, source and licence | `docs/user/audio.md`, `reio-clips(5)` |
 | Dictionary | Own word entries with several pronunciations; import with preview | `docs/user/dictionary.md`, `reio-dictionary(5)` |
 
 ## Explorer details
@@ -78,6 +79,9 @@ A dataset or config problem does not change the exit status: the window opens an
 `XDG_CACHE_HOME`
 : Font cache directory. Fallback `~/.cache`.
 
+`REIO_STUDIO_AUDIO`
+: Only the value `null` is recognised: playback plays nothing and recording captures silence (for tests without sound hardware). Not for normal use.
+
 `HOME`
 : Fallback base for the above. If unset and no XDG value applies, no config is read, the dictionary has no store (changes are not kept, the window says so) and the font cannot be cached.
 
@@ -93,6 +97,9 @@ On Windows `APPDATA` and `LOCALAPPDATA` (fallback `USERPROFILE`) replace the XDG
 
 `~/.cache/reio-studio/REiO-Script.ttf` (Windows: `%LOCALAPPDATA%\reio-studio\cache\REiO-Script.ttf`)
 : Derived copy of the bundled font, rewritten at every start and registered for this process only (fontconfig on Linux; a GDI private font on Windows, unverified). Nothing is installed system-wide. Disposable; recreated on the next start. If it cannot be written a message goes to standard error and the window shows the missing-font notice.
+
+`~/.local/share/reio-studio/recordings/` and `.../clips/` (Windows: `%LOCALAPPDATA%\reio-studio\recordings\` and `\clips\`)
+: Your recordings and the clips you added, each folder with WAV files and a `library.json` manifest (`reio-clips(5)`). Created when the program starts. Recordings are written only when you stop recording; nothing is ever deleted except by you. Folders can be moved with `audio.recordings_dir` and `audio.clips_dir`.
 
 Files you choose (transcript projects, exports, imports, datasets) are accessed only through your actions. Permissions of new files follow your umask.
 
@@ -173,7 +180,7 @@ Stability: pre-alpha. Command syntax, file formats (`reio-transcript(5)`, `reio-
 
 # LIMITATIONS
 
-No dataset chooser in the GUI, no audio (practice exercises are text only), no reviewed articulation text, diagrams, examples, reference recordings or citations (the Atlas says so), no IPA mappings. The separate `reio-cli(1)` covers command-line lookups. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults; keyboard-only use and screen readers are untested. All file work runs on the main thread. Only `dataset.path` and `pdf.font` are configurable. There are no custom keyboard shortcuts; see `docs/user/getting-started.md`.
+No dataset chooser in the GUI, no bundled audio and no audio-based exercises (practice is text only), no device chooser, no reviewed articulation text, diagrams, examples, reference recordings or citations (the Atlas says so), no IPA mappings. The separate `reio-cli(1)` covers command-line lookups. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults; keyboard-only use and screen readers are untested. All file work runs on the main thread. Only `dataset.path` and `pdf.font` are configurable. There are no custom keyboard shortcuts; see `docs/user/getting-started.md`.
 
 # TROUBLESHOOTING
 

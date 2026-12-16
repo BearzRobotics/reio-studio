@@ -30,6 +30,6 @@ The line at the bottom reads "N question(s) shown, M solved at the first try". I
 - The explanation repeats the table's labels, including upstream's unconfirmed voicing label. If you disagree with a label, the Explorer shows the same data; the program has no other source.
 - If the table is too small (fewer than four sounds, or too few attested sounds), the tab says so instead of making up questions.
 - Keyboard: Tab moves between options; Space or Enter presses a button; in the typing exercise Enter in the box presses Check. Keyboard-only use was not tested end to end.
-- Audio exercises, reference recordings and recording yourself are not implemented.
+- Audio-based exercises are not implemented. Playing clips and recording yourself are in the Audio tab (`audio.md`), separate from these exercises.
 
 See `glossary.md` for terms and `docs/data/mapping-limitations.md` for what the data does not say.

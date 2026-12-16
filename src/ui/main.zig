@@ -16,6 +16,7 @@ const ui = struct {
     const PracticeView = @import("practice_view.zig").PracticeView;
     const AtlasView = @import("atlas_view.zig").AtlasView;
     const DictionaryView = @import("dictionary_view.zig").DictionaryView;
+    const AudioView = @import("audio_view.zig").AudioView;
 };
 
 const version = "0.0.0";
@@ -57,6 +58,15 @@ var aview: ui.AtlasView = undefined;
 var aview_built = false;
 var pview: ui.PracticeView = undefined;
 var pview_built = false;
+var audio_view: ui.AudioView = undefined;
+var audio_built = false;
+var audio_settings: struct {
+    recordings_dir: ?[]const u8 = null,
+    clips_dir: ?[]const u8 = null,
+    sample_rate: u32 = config.default_sample_rate,
+    max_seconds: u32 = config.default_max_recording_seconds,
+    device: @import("audio").Device = .system,
+} = .{};
 var dictionary_path: ?[]const u8 = null;
 var pdf_font_path: ?[]const u8 = null;
 
@@ -84,6 +94,20 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
             const pbox = pview.build();
             pview_built = true;
             _ = notebook.appendPage(pbox.as(gtk.Widget), gtk.Label.new("Practice").as(gtk.Widget));
+            audio_view = .{
+                .gpa = browser_gpa,
+                .io = browser_io,
+                .window = win,
+                .browser = &browser,
+                .recordings_dir = audio_settings.recordings_dir,
+                .clips_dir = audio_settings.clips_dir,
+                .sample_rate = audio_settings.sample_rate,
+                .max_seconds = audio_settings.max_seconds,
+                .device = audio_settings.device,
+            };
+            const audio_box = audio_view.build();
+            audio_built = true;
+            _ = notebook.appendPage(audio_box.as(gtk.Widget), gtk.Label.new("Audio").as(gtk.Widget));
             dview = .{ .gpa = browser_gpa, .io = browser_io, .window = win, .store_path = dictionary_path };
             dview_built = true;
             const dbox = dview.build();
@@ -114,6 +138,16 @@ fn configPath(gpa: std.mem.Allocator, env: *std.process.Environ.Map) !?[]u8 {
 /// Path of the dictionary store (user data), in a string owned by `alloc`, or null.
 fn dictionaryPath(alloc: std.mem.Allocator, env: *std.process.Environ.Map) ?[]u8 {
     return paths.resolve(alloc, builtin.os.tag, env, .dictionary_file);
+}
+
+/// The configured audio folder if it is absolute, else the default for this platform. A relative
+/// configured value is ignored with a note on stderr (it would depend on the working directory).
+fn audioDir(init: std.process.Init, configured: ?[]const u8, kind: paths.Kind, key: []const u8) ?[]const u8 {
+    if (configured) |c| {
+        if (paths.isAbsolute(builtin.os.tag, c)) return c;
+        std.debug.print("reio-studio: {s} must be an absolute path; ignoring \"{s}\" and using the default\n", .{ key, c });
+    }
+    return paths.resolve(init.arena.allocator(), builtin.os.tag, init.environ_map, kind);
 }
 
 /// Parses `bytes` into `state`; on failure fills `state.problem`. `source` is shown to the user.
@@ -215,6 +249,13 @@ pub fn main(init: std.process.Init) !void {
     browser_io = init.io;
     pdf_font_path = cfg.pdf_font_path;
     dictionary_path = dictionaryPath(init.arena.allocator(), init.environ_map);
+    audio_settings.recordings_dir = audioDir(init, cfg.recordings_dir, .recordings_dir, "audio.recordings_dir");
+    audio_settings.clips_dir = audioDir(init, cfg.clips_dir, .clips_dir, "audio.clips_dir");
+    audio_settings.sample_rate = cfg.sample_rate;
+    audio_settings.max_seconds = cfg.max_recording_seconds;
+    if (init.environ_map.get("REIO_STUDIO_AUDIO")) |v| {
+        if (std.mem.eql(u8, v, "null")) audio_settings.device = .null_device;
+    }
     registerBundledFont(init);
     if (operand orelse cfg.dataset_path) |p| {
         loadDataset(init, p);
@@ -230,6 +271,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (dview_built) dview.deinit();
     defer if (aview_built) aview.deinit();
     defer if (pview_built) pview.deinit();
+    defer if (audio_built) audio_view.deinit();
     var args = [_]?[*:0]const u8{ argv[0].ptr, null };
     const status = gio.Application.run(app.as(gio.Application), 1, @ptrCast(&args));
     if (status != 0) std.process.exit(@intCast(status));

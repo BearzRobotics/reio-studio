@@ -43,3 +43,17 @@ Copy your project files and `~/.local/share/reio-studio/dictionary.json` (or use
 ## Still stuck
 
 Include the exact message, the program version (`reio-studio --version`), and your desktop/GTK version when reporting. See `reio-studio(1)` AVAILABILITY.
+
+## Audio
+
+**"No microphone could be opened."** Nothing was recorded. Check that a microphone is connected and not muted, that the sound system is running (`pactl info` or `pw-cli info` on Linux), and that this program may use the microphone (a sandbox or, on Windows, *Settings > Privacy > Microphone* can block it). Then press Record again.
+
+**"No sound output could be opened."** Same checks for the speakers or headphones; some systems allow only one program on a device.
+
+**Recording is off.** The Audio tab says why: the recordings folder could not be created, or its `library.json` is unreadable. An unreadable manifest is never overwritten; fix or move the file, or point `audio.recordings_dir` at another folder, then restart.
+
+**"The file no longer matches the checksum…"** The WAV was changed after it was added (edited, replaced, damaged). It is not played. Delete the clip and add the original again.
+
+**"That file is not a 16-bit PCM WAV file…"** Only plain 16-bit PCM WAV is read. Convert other formats first (for example `ffmpeg -i in.mp3 -ac 1 out.wav`).
+
+**Playback seems silent.** Check the system volume and output device. To rule out the program, set `REIO_STUDIO_AUDIO=null`: if the tab then behaves the same but silent, the program is working and the sound system is the problem.

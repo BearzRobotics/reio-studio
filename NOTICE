@@ -17,5 +17,10 @@ gobject (GTK4 bindings; same package and hash as DKDE)
   Upstream project and licence not verified here: no licence file in the unpacked package; see
   docs/decisions/2026-12-14-gtk-bindings.md.
 
+miniaudio (plays and records sound; vendored, unmodified, in third_party/miniaudio/)
+  Copyright David Reid. Public domain (Unlicense) or MIT No Attribution, your choice.
+  https://github.com/mackron/miniaudio
+  Copied from BearzRobotics/util-terminal; see third_party/miniaudio/PROVENANCE.md.
+
 The RE_iO Script glyph table and fonts in data/reio-script/ are MIT-licensed
 (data/reio-script/LICENSE); the phonetic classification behind them is Luciano Canepari's.
