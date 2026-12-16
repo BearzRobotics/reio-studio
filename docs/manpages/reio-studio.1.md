@@ -12,13 +12,14 @@ reio-studio - explore, compare and transcribe sounds of the RE_iO script (pre-al
 
 Starts the graphical program for people who want to look up sounds of the RE_iO script, compare them by property, write transcripts, and keep a word list. It works offline, reads a glyph table (the bundled one unless you name another), and does not use the network. It does not convert between writing systems: no IPA mapping exists in the data, and nothing here is reviewed by the script's designer.
 
-The window has four tabs. Details for each are in the user guide pages named below.
+The window has five tabs. Details for each are in the user guide pages named below.
 
 | Tab | Purpose | Guide |
 |---|---|---|
 | Explorer | Search and filter sounds, see related sounds, pin one to compare, copy | `docs/user/sound-explorer.md` |
 | Transcription | Four-track transcripts, glyph and typing-code insertion, find, undo/redo, export text, CSV and PDF | `docs/user/transcription.md`, `reio-transcript(5)` |
 | Atlas | Grid of sounds by manner and place family; lists the sounds of a cell and says what material is missing | `docs/user/sound-atlas.md` |
+| Practice | Three text exercises (identify the glyph, compare two sounds, type the typing code) with retry and explanations; session counts only | `docs/user/practice.md` |
 | Dictionary | Own word entries with several pronunciations; import with preview | `docs/user/dictionary.md`, `reio-dictionary(5)` |
 
 ## Explorer details
@@ -172,7 +173,7 @@ Stability: pre-alpha. Command syntax, file formats (`reio-transcript(5)`, `reio-
 
 # LIMITATIONS
 
-No dataset chooser in the GUI, no audio or practice exercises, no reviewed articulation text, diagrams, examples, reference recordings or citations (the Atlas says so), no IPA mappings. The separate `reio-cli(1)` covers command-line lookups. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults; keyboard-only use and screen readers are untested. All file work runs on the main thread. Only `dataset.path` and `pdf.font` are configurable. There are no custom keyboard shortcuts; see `docs/user/getting-started.md`.
+No dataset chooser in the GUI, no audio (practice exercises are text only), no reviewed articulation text, diagrams, examples, reference recordings or citations (the Atlas says so), no IPA mappings. The separate `reio-cli(1)` covers command-line lookups. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults; keyboard-only use and screen readers are untested. All file work runs on the main thread. Only `dataset.path` and `pdf.font` are configurable. There are no custom keyboard shortcuts; see `docs/user/getting-started.md`.
 
 # TROUBLESHOOTING
 

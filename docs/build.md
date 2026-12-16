@@ -40,6 +40,18 @@ The tests use synthetic fixtures (`test/fixtures/synthetic/`) and the bundled da
 
 Fetched packages are stored in the local package directory (`zig-pkg/` in the repository, ignored by git) and in Zig's global cache. A build with those populated does not need the network. This was observed (rebuilds after the first fetch ran without fetching) but a build with networking disabled was not tested.
 
+## Running GUI checks without touching your desktop
+
+GUI checks are run on a private virtual display, never on a real session (a real display would have its mouse and keyboard taken over by `xdotool`):
+
+```text
+Xvfb :97 -screen 0 1280x900x24 -nolisten tcp &
+DISPLAY=:97 zig-out/bin/reio-studio &
+DISPLAY=:97 xdotool ...        DISPLAY=:97 import -window WINDOW-ID shot.png
+```
+
+Set `DISPLAY` on every command. Software rendering prints harmless Mesa/EGL warnings. Entries in the log below dated before 2026-12-15 evening were made on a real X11 session; everything from the Practice tab on used Xvfb.
+
 ## Building for Windows
 
 ```text
@@ -76,3 +88,5 @@ With the real upstream CSV (a copy outside this repository) the window was start
 2026-12-15, reio-cli: 6 headless tests drive `cli.run` (help and version on stdout only; ten usage-error shapes exit 2 with empty stdout; validate on the bundled table; an invalid table exits 1 naming the record; list, show and convert on the synthetic fixture including the partial status 3). By hand against the built binary: version and help (all lines at most 80 columns), validate, list with filters (`bilabial` search gave 252, matching the GUI), show by typing code and by `U+E000`, JSON output parsed with Python (2,268 items, documented keys), convert from arguments and from standard input, exit statuses 0, 1, 2 and 3, a bad config file (status 1), `--` handling, last-one-wins for a repeated option. Measured: `list` about 0.02 s and 10 MB resident. NOT verified: Wayland (n/a), very large tables, a table on a slow filesystem, non-UTF-8 terminals, `reio-cli` under a locale other than the developer's.
 
 2026-12-15, Windows: `zig build cli -Dtarget=x86_64-windows-gnu` produced `reio-cli.exe`; under Wine (private prefix) it printed the same checksum, listings, JSON and exit statuses 0, 1, 2 and 3 as on Linux. `zig build test -Dtarget=x86_64-windows-gnu -fwine`: 56/56 passed. Linux `zig build test`: passed after the same changes (paths module, removal of libc calls, portable argument handling). NOT verified: real Windows, the GUI on Windows, font registration through GDI, console UTF-8 output.
+
+2026-12-15, Practice (SPECS 7.5, text part): 6 core tests (identify gives four distinct glyph options with exactly one correct; compare pairs differ in exactly the named property; construct accepts exactly the sounds with those properties and trims whitespace; same seed gives the same question; attested-only; tiny tables report `TooFewSounds`); 53/53 tests passed at that point. GUI on Xvfb (`:97`, hidden): all three exercises rendered with glyphs drawn; a wrong glyph answer showed "Not quite"; Show answer revealed the explanation; Compare showed sound B's glyph and three property buttons; typing `zzz` was rejected and `d231` (the expected code, obtained independently with `reio-cli list`) was accepted with the explanation; the first-try counter stayed 0 after a wrong first answer. NOT verified: the attested-only checkbox in the GUI, keyboard-only use, small windows, Wayland, Windows.

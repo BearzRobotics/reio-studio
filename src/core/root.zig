@@ -4,6 +4,7 @@ pub const atlas = @import("atlas.zig");
 pub const csv = @import("csv.zig");
 pub const dataset = @import("dataset.zig");
 pub const dictionary = @import("dictionary.zig");
+pub const practice = @import("practice.zig");
 pub const query = @import("query.zig");
 pub const transcript = @import("transcript.zig");
 
@@ -12,6 +13,7 @@ test {
     _ = csv;
     _ = dataset;
     _ = dictionary;
+    _ = practice;
     _ = query;
     _ = transcript;
 }

@@ -27,6 +27,8 @@ Arrows point from user to dependency: `ui` may import `app` and `core`; `app` ma
 | atlas | `src/core/atlas.zig` | Property grid (manner by place family) counted from dataset fields only; per-cell sound lists; never uses chart geometry |
 | transcript | `src/core/transcript.zig` | Segments with four tracks, snapshot undo/redo (200 steps), find, typing-code conversion through the dataset, project JSON v1, text and CSV export |
 | dictionary | `src/core/dictionary.zig` | Entries (several pronunciations, origin `user`/`imported`), search, JSON v1, import preview and explicit policies |
+| practice | `src/core/practice.zig` | Seeded generator for identify, compare and construct questions from dataset fields; answer checking; no I/O, no state saved |
+| practice_view | `src/ui/practice_view.zig` | Practice tab: question display, retry, reveal, session counts |
 | config | `src/app/config.zig` | `config.toml` via toml-zig with tight limits |
 | paths | `src/app/paths.zig` | Per-OS file locations (XDG on Linux, `%APPDATA%`/`%LOCALAPPDATA%` on Windows); the only place that knows them |
 | files | `src/app/files.zig` | Atomic write (temp file, flush, rename) and bounded read (8 MiB) |
@@ -110,4 +112,4 @@ The program uses GTK's system theme and nothing else; it ships one small applica
 
 ## Not implemented (planned in `ai/SPECS.md`)
 
-Practice and audio (7.5), later research tools (7.6), the remaining parts of section 8 (stable syntax review, desktop entry, icon, installed manual pages, completions), a dataset chooser in the GUI, token-level transcript alignment, installation files (desktop entry, icon, packaging), DKDE-specific theme adapter.
+Audio playback and recording (7.5), later research tools (7.6), the remaining parts of section 8 (stable syntax review, desktop entry, icon, installed manual pages, completions), a dataset chooser in the GUI, token-level transcript alignment, installation files (desktop entry, icon, packaging), DKDE-specific theme adapter.
