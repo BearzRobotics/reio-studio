@@ -128,6 +128,15 @@ pub fn build(b: *std.Build) void {
     });
     exe_mod.addImport("audio", audio_mod);
     const audio_tests = b.addTest(.{ .root_module = audio_mod });
+    const recordings_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/recordings.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "reio_core", .module = core }},
+    });
+    recordings_mod.addImport("files", files_mod);
+    exe_mod.addImport("recordings", recordings_mod);
+    const recordings_tests = b.addTest(.{ .root_module = recordings_mod });
 
     const tests = b.addTest(.{ .root_module = core });
     const test_step = b.step("test", "Run headless core tests");
@@ -138,4 +147,5 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(paths_tests).step);
     test_step.dependOn(&b.addRunArtifact(pdf_export_tests).step);
     test_step.dependOn(&b.addRunArtifact(audio_tests).step);
+    test_step.dependOn(&b.addRunArtifact(recordings_tests).step);
 }
