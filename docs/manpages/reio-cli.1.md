@@ -111,12 +111,15 @@ One object per run, keys in the order shown, UTF-8, no byte-order mark, strings 
 
 # ENVIRONMENT
 
-`XDG_CONFIG_HOME`, `HOME`
-: Locate the config file (`$XDG_CONFIG_HOME/reio-studio/config.toml`, else `~/.config/reio-studio/config.toml`; an empty or relative `XDG_CONFIG_HOME` is ignored). Only consulted when `-d` is not given. No other variable is read; there is no colour output, so `NO_COLOR` has no effect, and the locale is not consulted.
+`XDG_CONFIG_HOME`, `HOME` (Linux and other POSIX systems)
+: Locate the config file (`$XDG_CONFIG_HOME/reio-studio/config.toml`, else `~/.config/reio-studio/config.toml`; an empty or relative `XDG_CONFIG_HOME` is ignored). Only consulted when `-d` is not given.
+
+`APPDATA`, `USERPROFILE` (Windows)
+: Config file `%APPDATA%\reio-studio\config.toml`, else `%USERPROFILE%\AppData\Roaming\reio-studio\config.toml`. XDG variables are not used on Windows. No other variable is read; there is no colour output, so `NO_COLOR` has no effect, and the locale is not consulted.
 
 # FILES
 
-`~/.config/reio-studio/config.toml`
+`~/.config/reio-studio/config.toml` (Windows: `%APPDATA%\reio-studio\config.toml`)
 : Read-only, optional; only `dataset.path` is used. The program never creates or modifies any file.
 
 # EXAMPLES
@@ -197,7 +200,7 @@ None.
 
 # COMPATIBILITY
 
-Platforms: built and run on Linux x86_64 only. It needs no GTK and no display; it links the C library (for writing output).
+Platforms: run on Linux x86_64. A Windows x86_64 build was cross-compiled and run under Wine (see `docs/windows.md`); it has not been run on real Windows. It needs no GTK and no display, and links no C library.
 
 Stability: **experimental.** Command names, options, text formats and exit statuses may change before a stable release; the author wants the syntax reviewed before it is frozen. The JSON schema is versioned (`schema_version` 1), but even version 1 may be revised while the program is pre-alpha. Exit statuses 0, 1, 2 and 3 are intended to remain.
 
@@ -207,7 +210,7 @@ No IPA, no reverse lookup from a glyph character, no sorting options, no multi-t
 
 # TROUBLESHOOTING
 
-If the output shows boxes in place of glyphs, your terminal lacks the RE_iO Script font (`docs/user/getting-started.md`); the bytes are still correct (`reio-cli convert a111 | od -c`). If a run reads unexpected data, check for a `dataset.path` in the config file; `-d` overrides it. See also `docs/user/troubleshooting.md`.
+On Windows the console may not decode UTF-8 (`chcp 65001`) or draw private-use characters; see `docs/windows.md`. If the output shows boxes in place of glyphs, your terminal lacks the RE_iO Script font (`docs/user/getting-started.md`); the bytes are still correct (`reio-cli convert a111 | od -c`). If a run reads unexpected data, check for a `dataset.path` in the config file; `-d` overrides it. See also `docs/user/troubleshooting.md`.
 
 # SEE ALSO
 

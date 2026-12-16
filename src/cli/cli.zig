@@ -8,6 +8,8 @@
 const std = @import("std");
 const reio = @import("reio_core");
 const config = @import("config");
+const paths = @import("paths");
+const builtin = @import("builtin");
 
 const Io = std.Io;
 const dataset = reio.dataset;
@@ -270,11 +272,7 @@ fn isValueOpt(n: []const u8) bool {
 }
 
 fn configPath(arena: std.mem.Allocator, env: *const std.process.Environ.Map) ?[]const u8 {
-    if (env.get("XDG_CONFIG_HOME")) |x| if (x.len > 0 and x[0] == '/')
-        return std.fmt.allocPrint(arena, "{s}/reio-studio/config.toml", .{x}) catch null;
-    if (env.get("HOME")) |h| if (h.len > 0)
-        return std.fmt.allocPrint(arena, "{s}/.config/reio-studio/config.toml", .{h}) catch null;
-    return null;
+    return paths.resolve(arena, builtin.os.tag, env, .config_file);
 }
 
 fn writeJson(arena: std.mem.Allocator, out: *Io.Writer, value: anytype) !void {

@@ -55,6 +55,13 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     exe_mod.addImport("files", files_mod);
+    const paths_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/paths.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    exe_mod.addImport("paths", paths_mod);
+    const paths_tests = b.addTest(.{ .root_module = paths_mod });
     const files_tests = b.addTest(.{ .root_module = files_mod });
     const config_tests = b.addTest(.{ .root_module = config_mod });
 
@@ -67,17 +74,17 @@ pub fn build(b: *std.Build) void {
         exe_mod.addAnonymousImport(item[0], .{ .root_source_file = b.path(item[1]) });
     }
     core.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
-    exe_mod.linkSystemLibrary("fontconfig", .{});
+    if (target.result.os.tag != .windows) exe_mod.linkSystemLibrary("fontconfig", .{});
 
     // reio-cli (SPECS 8): headless command-line tool over the core; no GTK.
     const cli_mod = b.createModule(.{
         .root_source_file = b.path("src/cli/main.zig"),
         .target = target,
         .optimize = optimize,
-        .link_libc = true,
         .imports = &.{
             .{ .name = "reio_core", .module = core },
             .{ .name = "config", .module = config_mod },
+            .{ .name = "paths", .module = paths_mod },
         },
     });
     cli_mod.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
@@ -86,6 +93,9 @@ pub fn build(b: *std.Build) void {
     }
     const cli_exe = b.addExecutable(.{ .name = "reio-cli", .root_module = cli_mod });
     b.installArtifact(cli_exe);
+    // `zig build cli` builds only the command-line tool: no GTK needed (useful for other targets).
+    const cli_step = b.step("cli", "Build only reio-cli (no GTK)");
+    cli_step.dependOn(&b.addInstallArtifact(cli_exe, .{}).step);
     const cli_tests = b.addTest(.{ .root_module = cli_mod });
 
     // PDF export (pdf-zig). Embeds the bundled RE_iO font; tests use the bundled font too.
@@ -109,5 +119,6 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(config_tests).step);
     test_step.dependOn(&b.addRunArtifact(files_tests).step);
     test_step.dependOn(&b.addRunArtifact(cli_tests).step);
+    test_step.dependOn(&b.addRunArtifact(paths_tests).step);
     test_step.dependOn(&b.addRunArtifact(pdf_export_tests).step);
 }

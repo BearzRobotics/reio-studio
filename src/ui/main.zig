@@ -8,6 +8,8 @@ const gobject = @import("gobject2");
 const gtk = @import("gtk4");
 const reio = @import("reio_core");
 const config = @import("config");
+const paths = @import("paths");
+const builtin = @import("builtin");
 const ui = struct {
     const Browser = @import("browser.zig").Browser;
     const TranscriptView = @import("transcript_view.zig").TranscriptView;
@@ -98,20 +100,12 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
 
 /// Path of the config file in a freshly allocated string, or null if no home/config dir is known.
 fn configPath(gpa: std.mem.Allocator, env: *std.process.Environ.Map) !?[]u8 {
-    if (env.get("XDG_CONFIG_HOME")) |x| if (x.len > 0 and x[0] == '/')
-        return try std.fmt.allocPrint(gpa, "{s}/reio-studio/config.toml", .{x});
-    if (env.get("HOME")) |h| if (h.len > 0)
-        return try std.fmt.allocPrint(gpa, "{s}/.config/reio-studio/config.toml", .{h});
-    return null;
+    return paths.resolve(gpa, builtin.os.tag, env, .config_file);
 }
 
 /// Path of the dictionary store (user data), in a string owned by `alloc`, or null.
 fn dictionaryPath(alloc: std.mem.Allocator, env: *std.process.Environ.Map) ?[]u8 {
-    if (env.get("XDG_DATA_HOME")) |x| if (x.len > 0 and x[0] == '/')
-        return std.fmt.allocPrint(alloc, "{s}/reio-studio/dictionary.json", .{x}) catch null;
-    if (env.get("HOME")) |h| if (h.len > 0)
-        return std.fmt.allocPrint(alloc, "{s}/.local/share/reio-studio/dictionary.json", .{h}) catch null;
-    return null;
+    return paths.resolve(alloc, builtin.os.tag, env, .dictionary_file);
 }
 
 /// Parses `bytes` into `state`; on failure fills `state.problem`. `source` is shown to the user.
@@ -133,22 +127,37 @@ fn loadDataset(init: std.process.Init, path: []const u8) void {
     loadBytes(init, bytes, path);
 }
 
-extern fn FcConfigAppFontAddFile(config: ?*anyopaque, file: [*:0]const u8) c_int;
+const font_file = "REiO-Script.ttf";
+
+const native = if (builtin.os.tag == .windows) struct {
+    extern "gdi32" fn AddFontResourceExW(name: [*:0]const u16, flags: u32, reserved: ?*anyopaque) callconv(.winapi) c_int;
+    const FR_PRIVATE: u32 = 0x10;
+    /// Process-private registration with GDI. NOT verified on a real Windows machine: whether
+    /// GTK's Pango backend on Windows lists the font afterwards is unconfirmed (docs/windows.md).
+    fn registerFont(gpa: std.mem.Allocator, path: []const u8) bool {
+        const w = std.unicode.utf8ToUtf16LeAllocZ(gpa, path) catch return false;
+        defer gpa.free(w);
+        return AddFontResourceExW(w.ptr, FR_PRIVATE, null) != 0;
+    }
+} else struct {
+    extern fn FcConfigAppFontAddFile(config: ?*anyopaque, file: [*:0]const u8) c_int;
+    fn registerFont(gpa: std.mem.Allocator, path: []const u8) bool {
+        const z = gpa.dupeSentinel(u8, path, 0) catch return false;
+        defer gpa.free(z);
+        return FcConfigAppFontAddFile(null, z.ptr) != 0;
+    }
+};
 
 /// Makes the bundled font available to this process only (nothing is installed system-wide):
-/// it is written under the user's cache directory and registered with fontconfig. Must run
-/// before GTK/Pango first lists fonts. Failure is reported on stderr and is not fatal.
+/// it is written under the user's cache directory and registered with the platform's font
+/// system (fontconfig on Linux, GDI private fonts on Windows). Must run before GTK/Pango first
+/// lists fonts. Failure is reported on stderr and is not fatal.
 fn registerBundledFont(init: std.process.Init) void {
     const gpa = init.gpa;
-    const base = blk: {
-        if (init.environ_map.get("XDG_CACHE_HOME")) |x| if (x.len > 0 and x[0] == '/') break :blk gpa.dupe(u8, x) catch return;
-        const h = init.environ_map.get("HOME") orelse return;
-        break :blk std.fmt.allocPrint(gpa, "{s}/.cache", .{h}) catch return;
-    };
-    defer gpa.free(base);
-    const dir = std.fmt.allocPrint(gpa, "{s}/reio-studio", .{base}) catch return;
+    const dir = paths.resolve(gpa, builtin.os.tag, init.environ_map, .font_cache_dir) orelse return;
     defer gpa.free(dir);
-    const path = std.fmt.allocPrintSentinel(gpa, "{s}/REiO-Script.ttf", .{dir}, 0) catch return;
+    const sep = if (builtin.os.tag == .windows) "\\" else "/";
+    const path = std.fmt.allocPrint(gpa, "{s}{s}{s}", .{ dir, sep, font_file }) catch return;
     defer gpa.free(path);
     std.Io.Dir.cwd().createDirPath(init.io, dir) catch |e| {
         std.debug.print("reio-studio: cannot create {s}: {t}; glyphs may not display\n", .{ dir, e });
@@ -158,20 +167,19 @@ fn registerBundledFont(init: std.process.Init) void {
         std.debug.print("reio-studio: cannot write {s}: {t}; glyphs may not display\n", .{ path, e });
         return;
     };
-    if (FcConfigAppFontAddFile(null, path.ptr) == 0)
-        std.debug.print("reio-studio: fontconfig refused {s}\n", .{path});
+    if (!native.registerFont(gpa, path))
+        std.debug.print("reio-studio: the font system refused {s}\n", .{path});
 }
 
 pub fn main(init: std.process.Init) !void {
-    const argv = init.minimal.args.vector;
+    const argv = try init.minimal.args.toSlice(init.arena.allocator());
     var operand: ?[]const u8 = null;
-    for (argv[1..]) |arg_z| {
-        const arg = std.mem.span(arg_z);
+    for (argv[1..]) |arg| {
         if (std.mem.eql(u8, arg, "-h") or std.mem.eql(u8, arg, "--help")) {
-            try writeStdout(help_text);
+            try writeStdout(init.io, help_text);
             return;
         } else if (std.mem.eql(u8, arg, "-V") or std.mem.eql(u8, arg, "--version")) {
-            try writeStdout("reio-studio " ++ version ++ "\n");
+            try writeStdout(init.io, "reio-studio " ++ version ++ "\n");
             return;
         } else if (arg.len > 0 and arg[0] == '-' or operand != null) {
             std.debug.print("reio-studio: unknown argument '{s}'\nTry 'reio-studio --help'.\n", .{arg});
@@ -213,7 +221,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (tview_built) tview.deinit();
     defer if (dview_built) dview.deinit();
     defer if (aview_built) aview.deinit();
-    var args = [_]?[*:0]const u8{ argv[0], null };
+    var args = [_]?[*:0]const u8{ argv[0].ptr, null };
     const status = gio.Application.run(app.as(gio.Application), 1, @ptrCast(&args));
     if (status != 0) std.process.exit(@intCast(status));
 }
@@ -222,11 +230,6 @@ fn fmtZ(buf: []u8, comptime f: []const u8, args: anytype) ?[:0]const u8 {
     return std.fmt.bufPrintSentinel(buf, f, args, 0) catch null;
 }
 
-fn writeStdout(text: []const u8) !void {
-    var rest = text;
-    while (rest.len > 0) {
-        const n = std.c.write(1, rest.ptr, rest.len);
-        if (n <= 0) return error.WriteFailed;
-        rest = rest[@intCast(n)..];
-    }
+fn writeStdout(io: std.Io, text: []const u8) !void {
+    try std.Io.File.stdout().writeStreamingAll(io, text);
 }
