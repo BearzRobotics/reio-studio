@@ -39,6 +39,8 @@ pub fn build(b: *std.Build) void {
         exe_mod.addImport(name, gobject.module(name));
     }
     const exe = b.addExecutable(.{ .name = "reio-studio", .root_module = exe_mod });
+    // No console window behind the GUI on Windows (help and version attach to the caller's console).
+    if (target.result.os.tag == .windows) exe.subsystem = .windows;
     b.installArtifact(exe);
 
     const toml = b.dependency("toml", .{ .target = target, .optimize = optimize }).module("toml");

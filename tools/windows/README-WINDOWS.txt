@@ -1,4 +1,4 @@
-RE_iO Studio for Windows (pre-release 0.0.1)
+RE_iO Studio for Windows (pre-release 0.0.2)
 =============================================
 
 A program to look up, compare and transcribe the sounds of the RE_iO script,
@@ -27,7 +27,7 @@ HELP
   tested on Windows.
 
 THIS IS A PRE-RELEASE
-  It was built on Linux and has had little testing on Windows. Please tell the
+  It was built on Linux and tested only in one Windows 11 virtual machine. Please tell the
   maintainer what works and what does not: does the window open, do the
   RE_iO glyphs show in the Characters tab, do Open/Save dialogs work.
   Windows may show "unknown publisher" because the program is not signed.

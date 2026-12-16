@@ -38,4 +38,4 @@ The program never installs fonts for you or changes system fonts. The font is MI
 
 ## Verification status
 
-Checked on a private X11 display (Linux, 2026-12-15): the tab lists 2268 glyphs; searching `U+E01` leaves 16; double-clicking two glyphs fills the Copy box; **Copy all** puts exactly those two characters on the clipboard (pasting them back reproduced them). The Windows build (`reio-studio.exe`, under Wine, same day) drew the real glyphs in the grid. Not checked: keyboard-only use of the grid, screen readers, Wayland, real Windows.
+Checked on a private X11 display (Linux, 2026-12-15): the tab lists 2268 glyphs; searching `U+E01` leaves 16; double-clicking two glyphs fills the Copy box; **Copy all** puts exactly those two characters on the clipboard (pasting them back reproduced them). The Windows build (`reio-studio.exe`, under Wine, same day) drew the real glyphs in the grid. On real Windows 11 (a virtual machine) the grid drew the real glyphs, selecting showed the details and **Copy character** reported success. Not checked: pasting into other programs on Windows, keyboard-only use of the grid, screen readers, Wayland.

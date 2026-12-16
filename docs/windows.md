@@ -1,6 +1,6 @@
 # Windows
 
-Status as of 2026-12-15: the command-line tool and all headless code build and pass their tests for Windows (x86_64, `x86_64-windows-gnu`) under Wine, and the GUI (`reio-studio.exe`) builds and starts under Wine. Neither has been run on real Windows. Windows is a target by owner decision (`docs/decisions/2026-12-15-windows-target.md`); it is not yet supported or promised.
+Status as of 2026-12-15: the command-line tool and all headless code build and pass their tests for Windows (x86_64, `x86_64-windows-gnu`) under Wine, and the GUI (`reio-studio.exe`) builds and starts under Wine. The GUI has also been run once on a Windows 11 virtual machine (see "Real Windows" below); nothing has been tested on physical hardware. Windows is a target by owner decision (`docs/decisions/2026-12-15-windows-target.md`); it is not yet supported or promised.
 
 ## What was verified, and how
 
@@ -32,10 +32,10 @@ Output is UTF-8 with LF line ends. RE_iO glyphs are private-use characters. The 
 
 ## Getting the Windows download
 
-The release page of the project's repository carries `reio-studio-0.0.1-windows-x86_64.zip`, a pre-release built on Linux (not on Windows). To use it:
+The release page of the project's repository carries `reio-studio-0.0.2-windows-x86_64.zip`, a pre-release built on Linux (not on Windows). To use it:
 
 1. Unzip the **whole** folder somewhere you can write to (for example your Documents folder). Do not move `reio-studio.exe` out of it: the `.dll` files and the `share` and `lib` folders must stay next to it.
-2. Double-click `reio-studio.exe`. No installer, administrator rights or network are needed. Windows may warn about an unknown publisher because the files are not signed; that is expected for this pre-release.
+2. Double-click `reio-studio.exe`. No installer, administrator rights or network are needed. Windows may warn about an unknown publisher because the files are not signed; that is expected for this pre-release. No console window opens. Messages the program prints to standard error (for example a failed font copy) are not visible on Windows because there is no console; `--help` and `--version` do print when typed in a command window.
 3. To remove the program, delete the folder. Your dictionary, settings and recordings are in `%APPDATA%\reio-studio` and `%LOCALAPPDATA%\reio-studio`, not in the folder.
 
 The folder also contains `etc\fonts` (font configuration the program needs; keep it), `README-WINDOWS.txt` (a short plain-text guide), `fonts\` (the RE_iO Script font to install by hand), `docs\` (this documentation as Markdown text files, readable in Notepad), `licenses\` and `NOTICE`.
@@ -46,8 +46,8 @@ The folder also contains `etc\fonts` (font configuration the program needs; keep
 |---|---|
 | Build | Cross-compiled on Linux: `zig build -Dtarget=x86_64-windows-gnu` with pkg-config pointed at the unpacked MSYS2 UCRT64 packages (`docs/build.md`, "Building for Windows"). Produces `reio-studio.exe` (about 8 MB before bundling) |
 | Starts under Wine 10 | Yes, 2026-12-15: the window "RE_iO Studio: untitled" opens, finds the bundled data (2268 sounds, 566 marked attested) and shows all seven tabs. Wine prints GDK warnings (frame clock, DWM blur, no input method); they come from Wine's emulation |
-| Text and font on Windows | At start-up the program writes the font to the cache folder, registers it for the process with fontconfig (`FcConfigAppFontAddFile`), and tells GTK to use its fontconfig text backend (`PANGOCAIRO_BACKEND=fontconfig`, `FONTCONFIG_PATH` and `FONTCONFIG_FILE` set to the `etc\fonts` folder shipped next to the program). Under Wine, 2026-12-15, this showed the real RE_iO glyphs in the Characters tab and clean interface text. Earlier attempts under Wine failed: GDI private registration (`AddFontResourceExW`) was accepted but GTK's default Windows text backend never listed the family (hex placeholder boxes), and that backend also garbled the ordinary letters. Whether real Windows behaves like Wine here is **unconfirmed**. If the glyphs show as boxes, install the font by hand (right-click `fonts\REiO-Script.ttf`, Install), restart, and report it |
-| Real Windows | **Not tested** at all. Untested: window behaviour, file dialogs, clipboard, theme and dark mode, high-DPI scaling, the Characters tab, audio (WASAPI), printing of PDFs, antivirus reactions |
+| Text and font on Windows | At start-up the program writes the font to the cache folder, registers it for the process with fontconfig (`FcConfigAppFontAddFile`), and tells GTK to use its fontconfig text backend (`PANGOCAIRO_BACKEND=fontconfig`, `FONTCONFIG_PATH` and `FONTCONFIG_FILE` set to the `etc\fonts` folder shipped next to the program). Under Wine, 2026-12-15, this showed the real RE_iO glyphs in the Characters tab and clean interface text. Earlier attempts under Wine failed: GDI private registration (`AddFontResourceExW`) was accepted but GTK's default Windows text backend never listed the family (hex placeholder boxes), and that backend also garbled the ordinary letters. Real Windows 11 (virtual machine) also drew the real glyphs with this arrangement. If the glyphs show as boxes, install the font by hand (right-click `fonts\REiO-Script.ttf`, Install), restart, and report it |
+| Real Windows | **Tested once, on 2026-12-15, in a Windows 11 virtual machine** (details: `docs/build.md`, verification log). Worked: the window opened with seven tabs and 2268 sounds, no font notice, the Characters tab drew the real glyphs, selection and **Copy character** worked, `reio-cli.exe` printed the expected checksum. Found and fixed (0.0.2): a console window appeared behind the program. Not tested: pasting into other programs, file dialogs, Export, scaling, theme and dark mode, audio (WASAPI), a double-click from Explorer, antivirus/SmartScreen reactions |
 | File dialogs, clipboard, theme, dark mode | Provided by GTK; untested |
 | Signing and installer | None. The files are unsigned; there is no installer |
 | Writes | Only under the folders above and files you choose |

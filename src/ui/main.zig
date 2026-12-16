@@ -20,7 +20,7 @@ const ui = struct {
     const AudioView = @import("audio_view.zig").AudioView;
 };
 
-const version = "0.0.1";
+const version = "0.0.2";
 
 const help_text =
     \\Usage: reio-studio [-h | --help] [-V | --version] [DATASET.csv]
@@ -308,5 +308,36 @@ fn fmtZ(buf: []u8, comptime f: []const u8, args: anytype) ?[:0]const u8 {
 }
 
 fn writeStdout(io: std.Io, text: []const u8) !void {
+    if (builtin.os.tag == .windows and writeToParentConsole(text)) return;
     try std.Io.File.stdout().writeStreamingAll(io, text);
+}
+
+/// The Windows build is a GUI-subsystem program (no console window opens when it is
+/// double-clicked), so it has no standard output unless the caller redirected it. For `--help`
+/// and `--version` typed in a command window, attach to that window's console and write there.
+/// Returns false when stdout is already usable (redirected) or there is no console to attach to.
+fn writeToParentConsole(text: []const u8) bool {
+    if (builtin.os.tag != .windows) return false;
+    const k = struct {
+        extern "kernel32" fn GetStdHandle(n: u32) callconv(.winapi) ?*anyopaque;
+        extern "kernel32" fn AttachConsole(pid: u32) callconv(.winapi) c_int;
+        extern "kernel32" fn CreateFileW(name: [*:0]const u16, access: u32, share: u32, sec: ?*anyopaque, disp: u32, flags: u32, tmpl: ?*anyopaque) callconv(.winapi) ?*anyopaque;
+        extern "kernel32" fn WriteFile(h: ?*anyopaque, buf: [*]const u8, n: u32, written: ?*u32, ov: ?*anyopaque) callconv(.winapi) c_int;
+        extern "kernel32" fn CloseHandle(h: ?*anyopaque) callconv(.winapi) c_int;
+    };
+    const invalid: usize = std.math.maxInt(usize);
+    const cur = k.GetStdHandle(0xFFFFFFF5); // STD_OUTPUT_HANDLE
+    if (cur != null and @intFromPtr(cur.?) != invalid) return false;
+    if (k.AttachConsole(0xFFFFFFFF) == 0) return false; // ATTACH_PARENT_PROCESS
+    const out = k.CreateFileW(std.unicode.utf8ToUtf16LeStringLiteral("CONOUT$"), 0x40000000, 2, null, 3, 0, null);
+    if (out == null or @intFromPtr(out.?) == invalid) return false;
+    defer _ = k.CloseHandle(out);
+    var rest = text;
+    while (rest.len > 0) {
+        const n: u32 = @intCast(@min(rest.len, 1 << 16));
+        var done: u32 = 0;
+        if (k.WriteFile(out, rest.ptr, n, &done, null) == 0 or done == 0) return false;
+        rest = rest[done..];
+    }
+    return true;
 }

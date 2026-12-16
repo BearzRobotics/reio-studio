@@ -47,6 +47,8 @@ Literal text is shown in monospace. DATASET.csv is a placeholder for a path. Pat
 DATASET.csv
 : Optional local file in the glyph-table format of `docs/data/schema.md`. Overrides `dataset.path` from the configuration file. With neither, the bundled RE_iO Script data (upstream v0.0.4, MIT, `data/reio-script/PROVENANCE.md`) is used. At most one operand; read once; at most 16 MiB and 100,000 rows; UTF-8 required. Any invalid row rejects the whole file and the window shows the record number, field and reason. Nothing is written or downloaded. A file named `-h` or `-V` cannot be given as an operand (`./-h` works).
 
+On Windows the program is a GUI-subsystem program: no console window opens, `--help` and `--version` write to the console of the command window they were typed in (or to the redirected standard output), and messages the program sends to standard error are not visible. Verified in a Windows 11 virtual machine (`docs/windows.md`).
+
 Options are not combinable, take no values, and are checked before GTK starts. There is no `--` handling and no verbose, quiet, colour or config-path option. Precedence for the dataset: operand, then `dataset.path`, then the bundled data.
 
 # INPUT
@@ -120,7 +122,7 @@ Use another glyph table (a path with spaces, quoted):
 
 Check the version in a script, with no display:
 
-    reio-studio --version        # prints: reio-studio 0.0.1
+    reio-studio --version        # prints: reio-studio 0.0.2
 
 Use a table with a name that starts with a dash:
 
@@ -211,4 +213,4 @@ Source: no public repository or issue tracker is configured for this program yet
 
 # VERSION
 
-This manual describes reio-studio 0.0.1 as of 2026-12-15 (the version string printed by `--version`; 0.0.1 is the first pre-release).
+This manual describes reio-studio 0.0.2 as of 2026-12-15 (the version string printed by `--version`; 0.0.1 and 0.0.2 are pre-releases).

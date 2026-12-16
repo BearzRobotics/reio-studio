@@ -2,7 +2,7 @@
 
 A desktop program (Zig, GTK 4) to explore, compare and transcribe the sounds of the RE_iO script, and a **character map** for the RE_iO Script font: look up a glyph, copy it, paste it anywhere. It works offline and never uses the network.
 
-Status: **pre-release 0.0.1**. Most of the specification works (see below), but it has had little testing outside the developer's Linux machine, and the Windows download has only been run under Wine. No data in the program has been reviewed by the script's designer; the program says so wherever it matters.
+Status: **pre-release 0.0.2**. Most of the specification works (see below), but it has had little testing outside the developer's Linux machine, and the Windows download has only been run under Wine. No data in the program has been reviewed by the script's designer; the program says so wherever it matters.
 
 ## What it does
 
@@ -22,8 +22,8 @@ There is also a command-line tool, `reio-cli`, to validate the table, list and s
 
 Downloads are on the [releases page](https://github.com/BearzRobotics/reio-studio/releases).
 
-- **Windows (64-bit):** unzip `reio-studio-0.0.1-windows-x86_64.zip` completely, then double-click `reio-studio.exe`. No installer or administrator rights are needed. See `docs/windows.md`.
-- **Linux (x86-64):** unpack `reio-studio-0.0.1-linux-x86_64.tar.gz` and run `bin/reio-studio`. It needs GTK 4 (4.10 or newer) installed.
+- **Windows (64-bit):** unzip `reio-studio-0.0.2-windows-x86_64.zip` completely, then double-click `reio-studio.exe`. No installer or administrator rights are needed. See `docs/windows.md`.
+- **Linux (x86-64):** unpack `reio-studio-0.0.2-linux-x86_64.tar.gz` and run `bin/reio-studio`. It needs GTK 4 (4.10 or newer) installed.
 
 Both contain the documentation (`docs/`), the font (`fonts/`) and the licences. To start with your own table: `reio-studio TABLE.csv`.
 

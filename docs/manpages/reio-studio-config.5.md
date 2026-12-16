@@ -66,4 +66,4 @@ A command-line operand still wins for that run.
 
 # VERSION
 
-Describes reio-studio 0.0.1, 2026-12-15. Licence: see `reio-studio(1)`.
+Describes reio-studio 0.0.2, 2026-12-15. Licence: see `reio-studio(1)`.

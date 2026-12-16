@@ -122,4 +122,4 @@ See `reio-studio(1)`.
 
 # VERSION
 
-Describes format version 1 as written and read by reio-studio 0.0.1, 2026-12-15.
+Describes format version 1 as written and read by reio-studio 0.0.2, 2026-12-15.
