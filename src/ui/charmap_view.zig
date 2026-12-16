@@ -20,6 +20,8 @@ const font_family = "RE_iO Script";
 pub const CharmapView = struct {
     gpa: std.mem.Allocator,
     browser: *Browser,
+    /// Path of the program's own copy of the font (to install from), if it could be written.
+    font_path: ?[:0]const u8 = null,
 
     text_buf: [256]u8 = undefined,
     text_len: usize = 0,
@@ -44,11 +46,25 @@ pub const CharmapView = struct {
         rw.setMarginEnd(6);
 
         const note = gtk.Label.new("A character map for the RE_iO Script font. Choose a glyph to see its code point and " ++
-            "description; double-click it (or press Enter) to add it to the Copy box below. " ++
-            "Pasting into another program shows the glyph only if that program can use the font.");
+            "description; double-click it (or press Enter) to add it to the Copy box below.");
         note.setXalign(0);
         note.setWrap(1);
         root.append(note.as(gtk.Widget));
+
+        // Pasted glyphs are private-use characters: other programs draw them only with the font installed.
+        var hb: [900]u8 = undefined;
+        const help = fmtOr(&hb, "To see pasted glyphs in other programs (Word, Notepad, a browser) the RE_iO Script font must be installed on this computer; this program draws them with its own copy and does not install anything. Windows: right-click the font file, then Install. Linux: copy it to ~/.local/share/fonts and run fc-cache -f.", "To see pasted glyphs in other programs (Word, Notepad, a browser) the RE_iO Script font must be installed on this computer; this program draws them with its own copy and does not install anything. Windows: right-click the font file, then Install. Linux: copy it to ~/.local/share/fonts and run fc-cache -f.{s}{s}", .{
+            if (self.font_path != null) "\nFont file to install: " else "\nFont file: in the \"fonts\" folder of the download, or from the link below.",
+            if (self.font_path) |p| p else "",
+        });
+        const hl = gtk.Label.new(help.ptr);
+        hl.setXalign(0);
+        hl.setWrap(1);
+        hl.setSelectable(1);
+        root.append(hl.as(gtk.Widget));
+        const link = gtk.LinkButton.newWithLabel("https://github.com/BearzRobotics/reio-script", "The RE_iO Script font and data (upstream project, MIT licence)");
+        link.as(gtk.Widget).setHalign(.start);
+        root.append(link.as(gtk.Widget));
 
         const search = gtk.SearchEntry.new();
         search.as(gtk.Widget).setTooltipText("Search by place, manner, voicing, typing code (for example a111) or code point (for example U+E000)");

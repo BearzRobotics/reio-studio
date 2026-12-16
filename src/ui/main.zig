@@ -72,6 +72,8 @@ var audio_settings: struct {
 } = .{};
 var dictionary_path: ?[]const u8 = null;
 var pdf_font_path: ?[]const u8 = null;
+/// Where the bundled font copy was written (shown in the Characters tab), or null.
+var font_copy_path: ?[:0]const u8 = null;
 
 fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
     const window = gtk.ApplicationWindow.new(app);
@@ -93,7 +95,7 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
                 aview_built = true;
                 _ = notebook.appendPage(abox.as(gtk.Widget), gtk.Label.new("Atlas").as(gtk.Widget));
             } else |e| std.debug.print("reio-studio: cannot build the atlas: {t}\n", .{e});
-            cview = .{ .gpa = browser_gpa, .browser = &browser };
+            cview = .{ .gpa = browser_gpa, .browser = &browser, .font_path = font_copy_path };
             const cbox = cview.build();
             cview_built = true;
             _ = notebook.appendPage(cbox.as(gtk.Widget), gtk.Label.new("Characters").as(gtk.Widget));
@@ -234,6 +236,7 @@ fn registerBundledFont(init: std.process.Init) void {
         std.debug.print("reio-studio: cannot write {s}: {t}; glyphs may not display\n", .{ path, e });
         return;
     };
+    font_copy_path = init.arena.allocator().dupeSentinel(u8, path, 0) catch null;
     if (!native.registerFont(gpa, path))
         std.debug.print("reio-studio: the font system refused {s}\n", .{path});
 }
