@@ -176,7 +176,7 @@ Platforms: developed and observed on Linux x86_64 with GTK 4.22 under X11 only. 
 
 Standards: XDG Base Directory for config, data and cache locations. No other compliance is claimed.
 
-Stability: pre-alpha. Command syntax, file formats (`reio-transcript(5)`, `reio-dictionary(5)`) and config keys may change; format versions are explicit and old versions are rejected, not guessed at.
+Stability: pre-alpha. Command syntax, file formats (`reio-transcript(5)`, `reio-dictionary(5)`, `reio-clips(5)`) and config keys may change; format versions are explicit and old versions are rejected, not guessed at.
 
 # LIMITATIONS
 
@@ -188,7 +188,7 @@ See `docs/user/troubleshooting.md`.
 
 # SEE ALSO
 
-`reio-cli(1)`, `reio-studio-config(5)`, `reio-transcript(5)`, `reio-dictionary(5)`, `reio-studio(7)`
+`reio-cli(1)`, `reio-studio-config(5)`, `reio-transcript(5)`, `reio-dictionary(5)`, `reio-clips(5)`, `reio-studio(7)`
 
 `docs/architecture.md`, `docs/build.md`, `docs/user/README.md`
 

@@ -29,6 +29,7 @@ The table is the script designer's upstream draft, bundled under the MIT licence
 | `reio-studio-config(5)` | Configuration file |
 | `reio-transcript(5)` | Transcript project format |
 | `reio-dictionary(5)` | Dictionary format and import rules |
+| `reio-clips(5)` | Clip library manifest: recordings and clips with provenance |
 | `docs/user/` | Task guides (explorer, atlas, transcription, practice, dictionary, command line), glossary, theming, troubleshooting |
 | `docs/data/` | Dataset schema, provenance, review, limits, migration, permissions |
 | `docs/architecture.md`, `docs/build.md` | Structure, build and tests |
