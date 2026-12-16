@@ -464,7 +464,7 @@ pub const TranscriptView = struct {
         }, &rep) catch |e| {
             var buf: [800]u8 = undefined;
             return self.setStatus(switch (e) {
-                error.UncoveredText => std.fmt.bufPrint(&buf, "Not exported: segment {d}, {s} contains U+{X:0>4}, which no available PDF font can draw. Set pdf.font in ~/.config/reio-studio/config.toml to a TrueType font that covers it. Nothing was changed or dropped.", .{ rep.segment + 1, col_names[@backingInt(rep.column)], rep.character }) catch "Not exported: a character cannot be drawn.",
+                error.UncoveredText => std.fmt.bufPrint(&buf, "Not exported: segment {d}, {s} contains U+{X:0>4}, which no available PDF font can draw. Set pdf.font in the configuration file (see reio-studio-config(5)) to a TrueType font that covers it. Nothing was changed or dropped.", .{ rep.segment + 1, col_names[@backingInt(rep.column)], rep.character }) catch "Not exported: a character cannot be drawn.",
                 error.FontRefused => "Not exported: a font was refused (not a usable TrueType font, or it forbids embedding).",
                 else => std.fmt.bufPrint(&buf, "Not exported: {t}.", .{e}) catch "Not exported.",
             });

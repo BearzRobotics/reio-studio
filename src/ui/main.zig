@@ -26,8 +26,9 @@ const help_text =
     \\Explore, compare and transcribe sounds of the RE_iO script (pre-alpha).
     \\
     \\DATASET.csv is a local glyph table in the upstream format. It overrides
-    \\dataset.path in ~/.config/reio-studio/config.toml. Without either, the
-    \\bundled RE_iO Script data and font are used. Nothing is downloaded.
+    \\dataset.path in the configuration file (see reio-studio-config(5)).
+    \\Without either, the bundled RE_iO Script data and font are used. Nothing
+    \\is downloaded.
     \\
     \\Options:
     \\  -h, --help     Print this help to standard output and exit.
@@ -98,7 +99,7 @@ fn activate(app: *gtk.Application, _: ?*anyopaque) callconv(.c) void {
         status.setWrap(1);
         var buf: [1024]u8 = undefined;
         const text = fmtZ(&buf, "No dataset loaded. {s}\nGive a CSV file as an argument or set dataset.path in " ++
-            "~/.config/reio-studio/config.toml.", .{state.problem}) orelse "No dataset loaded.";
+            "the configuration file (see reio-studio-config(5)).", .{state.problem}) orelse "No dataset loaded.";
         status.setText(text.ptr);
         win.setChild(status.as(gtk.Widget));
     }

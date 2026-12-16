@@ -141,6 +141,8 @@ pub const DictionaryView = struct {
         box.append(l.as(gtk.Widget));
         const tv = gtk.TextView.new();
         tv.setWrapMode(.word_char);
+        // Tab must move focus out of the box, not insert a tab character.
+        tv.setAcceptsTab(0);
         if (reio_font) tv.as(gtk.Widget).addCssClass("reio-glyph-area");
         const sc = gtk.ScrolledWindow.new();
         sc.setChild(tv.as(gtk.Widget));
