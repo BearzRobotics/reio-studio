@@ -42,7 +42,7 @@ Manual pages are installed as Markdown by default; real roff man pages (`-Dman-r
 
 ## Documentation
 
-Everything is plain text under `docs/` and readable offline: `docs/user/` (start with `getting-started.md`), `docs/manpages/` (command, configuration and file-format references), `docs/data/` (dataset schema, provenance, limits), `docs/architecture.md`, `docs/decisions/`, `docs/build.md`, `docs/windows.md`, `docs/translating.md`. The project rules are in `ai/` (`SPECS.md`, `DOCUMENTATION.md`).
+Everything is plain text under `docs/` and readable offline: `docs/user/` (start with `getting-started.md`), `docs/manpages/` (command, configuration and file-format references), `docs/data/` (dataset schema, provenance, limits), `docs/architecture.md`, `docs/decisions/`, `docs/build.md`, `docs/windows.md`, `docs/translating.md`, `docs/handoff.md`. The project rules are in `ai/` (`SPECS.md`, `DOCUMENTATION.md`).
 
 ## License
 
