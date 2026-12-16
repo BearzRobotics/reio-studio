@@ -113,6 +113,22 @@ pub fn build(b: *std.Build) void {
     exe_mod.addImport("pdf_export", pdf_export_mod);
     const pdf_export_tests = b.addTest(.{ .root_module = pdf_export_mod });
 
+    // Audio (SPECS 7.5): miniaudio via a small C wrapper (third_party/miniaudio/PROVENANCE.md).
+    const audio_mod = b.createModule(.{
+        .root_source_file = b.path("src/app/audio.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    audio_mod.addIncludePath(b.path("third_party/miniaudio"));
+    audio_mod.addIncludePath(b.path("third_party/audio"));
+    audio_mod.addCSourceFiles(.{
+        .files = &.{ "third_party/audio/ra.c", "third_party/miniaudio/miniaudio.c" },
+        .flags = &.{"-std=c99"},
+    });
+    exe_mod.addImport("audio", audio_mod);
+    const audio_tests = b.addTest(.{ .root_module = audio_mod });
+
     const tests = b.addTest(.{ .root_module = core });
     const test_step = b.step("test", "Run headless core tests");
     test_step.dependOn(&b.addRunArtifact(tests).step);
@@ -121,4 +137,5 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(cli_tests).step);
     test_step.dependOn(&b.addRunArtifact(paths_tests).step);
     test_step.dependOn(&b.addRunArtifact(pdf_export_tests).step);
+    test_step.dependOn(&b.addRunArtifact(audio_tests).step);
 }
