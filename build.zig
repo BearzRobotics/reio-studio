@@ -69,6 +69,25 @@ pub fn build(b: *std.Build) void {
     core.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
     exe_mod.linkSystemLibrary("fontconfig", .{});
 
+    // reio-cli (SPECS 8): headless command-line tool over the core; no GTK.
+    const cli_mod = b.createModule(.{
+        .root_source_file = b.path("src/cli/main.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+        .imports = &.{
+            .{ .name = "reio_core", .module = core },
+            .{ .name = "config", .module = config_mod },
+        },
+    });
+    cli_mod.addAnonymousImport("bundled-csv", .{ .root_source_file = b.path(bundled[0][1]) });
+    inline for (.{ "valid", "duplicate-codepoint" }) |name| {
+        cli_mod.addAnonymousImport("fixture-" ++ name, .{ .root_source_file = b.path("test/fixtures/synthetic/" ++ name ++ ".csv") });
+    }
+    const cli_exe = b.addExecutable(.{ .name = "reio-cli", .root_module = cli_mod });
+    b.installArtifact(cli_exe);
+    const cli_tests = b.addTest(.{ .root_module = cli_mod });
+
     // PDF export (pdf-zig). Embeds the bundled RE_iO font; tests use the bundled font too.
     const pdf_dep = b.dependency("pdf", .{ .target = target, .optimize = optimize });
     const pdf_export_mod = b.createModule(.{
@@ -89,5 +108,6 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(tests).step);
     test_step.dependOn(&b.addRunArtifact(config_tests).step);
     test_step.dependOn(&b.addRunArtifact(files_tests).step);
+    test_step.dependOn(&b.addRunArtifact(cli_tests).step);
     test_step.dependOn(&b.addRunArtifact(pdf_export_tests).step);
 }

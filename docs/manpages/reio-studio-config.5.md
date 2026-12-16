@@ -52,7 +52,7 @@ A command-line operand still wins for that run.
 
 # SEE ALSO
 
-`reio-studio(1)`, `docs/user/troubleshooting.md`
+`reio-studio(1)`, `reio-cli(1)` (also reads `dataset.path`; a bad file is an error there), `docs/user/troubleshooting.md`
 
 # VERSION
 

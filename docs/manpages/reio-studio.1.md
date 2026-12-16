@@ -172,7 +172,7 @@ Stability: pre-alpha. Command syntax, file formats (`reio-transcript(5)`, `reio-
 
 # LIMITATIONS
 
-No dataset chooser in the GUI, no audio or practice exercises, no reviewed articulation text, diagrams, examples, reference recordings or citations (the Atlas says so), no IPA mappings, no `reio-cli`. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults; keyboard-only use and screen readers are untested. All file work runs on the main thread. Only `dataset.path` and `pdf.font` are configurable. There are no custom keyboard shortcuts; see `docs/user/getting-started.md`.
+No dataset chooser in the GUI, no audio or practice exercises, no reviewed articulation text, diagrams, examples, reference recordings or citations (the Atlas says so), no IPA mappings. The separate `reio-cli(1)` covers command-line lookups. Compare is by pinning, not side by side. Rows and buttons have no custom accessible names beyond GTK's defaults; keyboard-only use and screen readers are untested. All file work runs on the main thread. Only `dataset.path` and `pdf.font` are configurable. There are no custom keyboard shortcuts; see `docs/user/getting-started.md`.
 
 # TROUBLESHOOTING
 
@@ -180,7 +180,7 @@ See `docs/user/troubleshooting.md`.
 
 # SEE ALSO
 
-`reio-studio-config(5)`, `reio-transcript(5)`, `reio-dictionary(5)`, `reio-studio(7)`
+`reio-cli(1)`, `reio-studio-config(5)`, `reio-transcript(5)`, `reio-dictionary(5)`, `reio-studio(7)`
 
 `docs/architecture.md`, `docs/build.md`, `docs/user/README.md`
 

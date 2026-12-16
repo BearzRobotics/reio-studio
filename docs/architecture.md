@@ -30,11 +30,23 @@ Arrows point from user to dependency: `ui` may import `app` and `core`; `app` ma
 | config | `src/app/config.zig` | `config.toml` via toml-zig with tight limits |
 | files | `src/app/files.zig` | Atomic write (temp file, flush, rename) and bounded read (8 MiB) |
 | pdf_export | `src/app/pdf_export.zig` | A4 transcript PDF through pdf-zig; checks every character is drawable before writing |
+| cli | `src/cli/cli.zig`, `src/cli/main.zig` | `reio-cli`: validate, list, show, convert; text and JSON output; headless |
 | main | `src/ui/main.zig` | Arguments, config, dataset and font registration, tab notebook |
 | browser | `src/ui/browser.zig` | Explorer tab |
 | atlas_view | `src/ui/atlas_view.zig` | Atlas tab |
 | transcript_view | `src/ui/transcript_view.zig` | Transcription tab, file dialogs, discard prompt |
 | dictionary_view | `src/ui/dictionary_view.zig` | Dictionary tab, import preview dialog |
+
+## Command-line tool
+
+`src/cli/cli.zig` (GPL) implements `reio-cli`: `run(gpa, io, env, args, out, err)` parses arguments, loads the table (`-d`, else config `dataset.path`, else the embedded copy), and calls `core.dataset`, `core.query` and `core.transcript.convertTypingCodes`. It takes its streams as parameters so tests run it headless; `src/cli/main.zig` collects arguments, runs it, then writes the buffered output, so a failed run leaves standard output empty. It links no GTK. See `reio-cli(1)`.
+
+```text
+  argv --> cli.run --> parse options --> load table --> command --> out / err buffers
+                                                  |                       |
+                                          core (parse, query,       main.zig writes
+                                          convert)                  fd 1, then fd 2
+```
 
 ## Data flow
 
@@ -93,4 +105,4 @@ The program uses GTK's system theme and nothing else; it ships one small applica
 
 ## Not implemented (planned in `ai/SPECS.md`)
 
-Practice and audio (7.5), later research tools (7.6), the `reio-cli` executable (section 8), a dataset chooser in the GUI, token-level transcript alignment, installation files (desktop entry, icon, packaging), DKDE-specific theme adapter.
+Practice and audio (7.5), later research tools (7.6), the remaining parts of section 8 (stable syntax review, desktop entry, icon, installed manual pages, completions), a dataset chooser in the GUI, token-level transcript alignment, installation files (desktop entry, icon, packaging), DKDE-specific theme adapter.

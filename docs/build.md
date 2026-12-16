@@ -31,6 +31,7 @@ zig build                       builds zig-out/bin/reio-studio (first run fetche
                                 about 40 s to compile on the developer machine)
 zig build test --summary all    runs the headless tests (core, config, files, pdf_export)
 zig-out/bin/reio-studio --help  prints usage; needs no display
+zig-out/bin/reio-cli --help     the command-line tool; needs no display and no GTK
 ```
 
 The tests use synthetic fixtures (`test/fixtures/synthetic/`) and the bundled data in `data/reio-script/`. They need no display and no network once packages are fetched.
@@ -41,7 +42,7 @@ Fetched packages are stored in the local package directory (`zig-pkg/` in the re
 
 ## Installation and packaging
 
-Not implemented yet. `zig build` installs only the executable into `zig-out/bin/` (or `--prefix PATH`). No desktop entry, icon, manual-page installation, or distribution package exists. Until then run the binary in place; the program needs no root and writes only under the XDG directories listed in `reio-studio(1)`.
+Not implemented yet. `zig build` installs only the two executables (`reio-studio`, `reio-cli`) into `zig-out/bin/` (or `--prefix PATH`). No desktop entry, icon, manual-page installation, or distribution package exists. Until then run the binary in place; the program needs no root and writes only under the XDG directories listed in `reio-studio(1)`.
 
 ## Verification log (dated observations)
 
@@ -62,3 +63,5 @@ With the real upstream CSV (a copy outside this repository) the window was start
 2026-12-15, Sound atlas (SPECS 7.2): core tests (grid totals equal the dataset, per-cell lists equal the counts, voicing filter, bundled data totals 2,268; 45/45 tests pass). GUI (X11, window-only screenshots): the grid renders from the bundled dataset; pressing Stop/Dental listed its 14 sounds with glyphs drawn; selecting a sound filled the detail panel, which lists articulation text, diagram, examples, recordings and citations as "not available". NOT verified: the voicing drop-down in the GUI, keyboard-only use of the grid, screen readers, small window sizes (the grid area scrolls), Wayland. Not built: licensed diagrams, examples, recordings (no such material is bundled).
 
 2026-12-15, documentation audit against `ai/DOCUMENTATION.md`: rewrote `architecture.md` and the top of this page (both were stale); added `docs/data/` schema, review-workflow, mapping-limitations, migration and asset-permissions pages; added user glossary, theming, troubleshooting and index pages; rewrote `reio-studio(1)` to the template and added `reio-studio-config(5)` and `reio-studio(7)`; completed `reio-transcript(5)` and `reio-dictionary(5)`. Verified: help and version output and exit statuses (0 and 2) against the manpage; the config-file example command; a script confirmed that every repository path and manual-page cross-reference in the docs exists (remaining misses are paths in the upstream and DKDE repositories and the template's own placeholders); the two format examples are real fixtures parsed by the test suite (47/47 pass). Measured once: about 181 MB resident, 25 threads, 14 descriptors (debug build); a second launch exits 0 and the first window stays; SIGINT, SIGTERM and SIGHUP each terminate the process. NOT verified: Wayland, keyboard-only use, GTK_THEME and live theme switching, the 8 MiB read limit message, release-build resource use, offline build with networking disabled, links outside the repository.
+
+2026-12-15, reio-cli: 6 headless tests drive `cli.run` (help and version on stdout only; ten usage-error shapes exit 2 with empty stdout; validate on the bundled table; an invalid table exits 1 naming the record; list, show and convert on the synthetic fixture including the partial status 3). By hand against the built binary: version and help (all lines at most 80 columns), validate, list with filters (`bilabial` search gave 252, matching the GUI), show by typing code and by `U+E000`, JSON output parsed with Python (2,268 items, documented keys), convert from arguments and from standard input, exit statuses 0, 1, 2 and 3, a bad config file (status 1), `--` handling, last-one-wins for a repeated option. Measured: `list` about 0.02 s and 10 MB resident. NOT verified: Wayland (n/a), very large tables, a table on a slow filesystem, non-UTF-8 terminals, `reio-cli` under a locale other than the developer's.

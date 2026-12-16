@@ -9,8 +9,9 @@ Read offline. Everything here describes behaviour that exists unless it says "no
 | `sound-atlas.md` | Property grid and sound lists |
 | `transcription.md` | Four-track transcripts, glyph entry, export, PDF |
 | `dictionary.md` | Word entries, import and export, backups |
+| `command-line.md` | The `reio-cli` command (experimental) |
 | `glossary.md` | Terms and synonyms |
 | `theming.md` | Themes, DKDE, program CSS |
 | `troubleshooting.md` | Messages, causes, recovery |
 
-Not implemented yet: practice exercises, audio playback and recording, the `reio-cli` command. Reference pages: `docs/manpages/`. Data: `docs/data/`.
+Not implemented yet: practice exercises, audio playback and recording. Reference pages: `docs/manpages/`. Data: `docs/data/`.

@@ -25,6 +25,7 @@ The table is the script designer's upstream draft, bundled under the MIT licence
 | Page | Topic |
 |---|---|
 | `reio-studio(1)` | The program, options, exit status, files |
+| `reio-cli(1)` | Command-line lookups (experimental) |
 | `reio-studio-config(5)` | Configuration file |
 | `reio-transcript(5)` | Transcript project format |
 | `reio-dictionary(5)` | Dictionary format and import rules |
@@ -34,4 +35,4 @@ The table is the script designer's upstream draft, bundled under the MIT licence
 
 # SEE ALSO
 
-`reio-studio(1)`, `reio-studio-config(5)`, `reio-transcript(5)`, `reio-dictionary(5)`
+`reio-studio(1)`, `reio-cli(1)`, `reio-studio-config(5)`, `reio-transcript(5)`, `reio-dictionary(5)`
