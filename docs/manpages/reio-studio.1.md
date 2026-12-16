@@ -80,18 +80,18 @@ A dataset or config problem does not change the exit status: the window opens an
 `HOME`
 : Fallback base for the above. If unset and no XDG value applies, no config is read, the dictionary has no store (changes are not kept, the window says so) and the font cannot be cached.
 
-`DISPLAY`, `WAYLAND_DISPLAY`, `GTK_THEME`, and other standard GTK variables apply through GTK. No variable is specific to the program, and no `NO_COLOR` or logging variable exists.
+On Windows `APPDATA` and `LOCALAPPDATA` (fallback `USERPROFILE`) replace the XDG variables; `HOME` and XDG are not used there. `DISPLAY`, `WAYLAND_DISPLAY`, `GTK_THEME`, and other standard GTK variables apply through GTK. No variable is specific to the program, and no `NO_COLOR` or logging variable exists.
 
 # FILES
 
-`~/.config/reio-studio/config.toml`
+`~/.config/reio-studio/config.toml` (Windows: `%APPDATA%\reio-studio\config.toml`)
 : Optional configuration, read at start-up, never written. See `reio-studio-config(5)`.
 
-`~/.local/share/reio-studio/dictionary.json`
+`~/.local/share/reio-studio/dictionary.json` (Windows: `%APPDATA%\reio-studio\dictionary.json`)
 : Dictionary store, rewritten atomically after every change; created on first save. Not overwritten if it exists but is unreadable. See `reio-dictionary(5)`. Back it up by copying it.
 
-`~/.cache/reio-studio/REiO-Script.ttf`
-: Derived copy of the bundled font, rewritten at every start and registered with fontconfig for this process only. Nothing is installed system-wide. Disposable; recreated on the next start. If it cannot be written a message goes to standard error and the window shows the missing-font notice.
+`~/.cache/reio-studio/REiO-Script.ttf` (Windows: `%LOCALAPPDATA%\reio-studio\cache\REiO-Script.ttf`)
+: Derived copy of the bundled font, rewritten at every start and registered for this process only (fontconfig on Linux; a GDI private font on Windows, unverified). Nothing is installed system-wide. Disposable; recreated on the next start. If it cannot be written a message goes to standard error and the window shows the missing-font notice.
 
 Files you choose (transcript projects, exports, imports, datasets) are accessed only through your actions. Permissions of new files follow your umask.
 
@@ -164,7 +164,7 @@ None. The program does not open network connections. The bundled data and font a
 
 # COMPATIBILITY
 
-Platforms: developed and observed on Linux x86_64 with GTK 4.22 under X11 only. Wayland, other architectures and other operating systems were not tested. Needs GTK 4 and fontconfig at run time.
+Platforms: developed and observed on Linux x86_64 with GTK 4.22 under X11 only. Wayland and other architectures were not tested. Needs GTK 4 and fontconfig at run time on Linux. Windows is a target (`docs/windows.md`): the non-GUI code is verified under Wine, but this GUI has not been built or run on Windows.
 
 Standards: XDG Base Directory for config, data and cache locations. No other compliance is claimed.
 

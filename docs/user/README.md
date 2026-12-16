@@ -14,4 +14,4 @@ Read offline. Everything here describes behaviour that exists unless it says "no
 | `theming.md` | Themes, DKDE, program CSS |
 | `troubleshooting.md` | Messages, causes, recovery |
 
-Not implemented yet: practice exercises, audio playback and recording. Reference pages: `docs/manpages/`. Data: `docs/data/`.
+Not implemented yet: practice exercises, audio playback and recording. Reference pages: `docs/manpages/`. Windows status: `docs/windows.md`. Data: `docs/data/`.

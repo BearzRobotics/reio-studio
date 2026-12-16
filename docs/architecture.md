@@ -28,6 +28,7 @@ Arrows point from user to dependency: `ui` may import `app` and `core`; `app` ma
 | transcript | `src/core/transcript.zig` | Segments with four tracks, snapshot undo/redo (200 steps), find, typing-code conversion through the dataset, project JSON v1, text and CSV export |
 | dictionary | `src/core/dictionary.zig` | Entries (several pronunciations, origin `user`/`imported`), search, JSON v1, import preview and explicit policies |
 | config | `src/app/config.zig` | `config.toml` via toml-zig with tight limits |
+| paths | `src/app/paths.zig` | Per-OS file locations (XDG on Linux, `%APPDATA%`/`%LOCALAPPDATA%` on Windows); the only place that knows them |
 | files | `src/app/files.zig` | Atomic write (temp file, flush, rename) and bounded read (8 MiB) |
 | pdf_export | `src/app/pdf_export.zig` | A4 transcript PDF through pdf-zig; checks every character is drawable before writing |
 | cli | `src/cli/cli.zig`, `src/cli/main.zig` | `reio-cli`: validate, list, show, convert; text and JSON output; headless |
@@ -98,6 +99,10 @@ Everything, including file I/O, runs on the GTK main thread. File sizes are boun
 | Dictionary store | `$XDG_DATA_HOME/reio-studio/dictionary.json` | after every change (atomic) | message; entry stays in window; use Export |
 | Font cache copy | `$XDG_CACHE_HOME/reio-studio/REiO-Script.ttf` | every start | stderr message; font notice in window |
 | Config | `$XDG_CONFIG_HOME/reio-studio/config.toml` | never written by the program | n/a |
+
+## Platforms
+
+Linux is the tested platform. The headless code avoids POSIX-only calls (no `std.c`; arguments via `std.process.Args.toSlice`; paths via `paths.zig`) and is built and tested for Windows under Wine. Platform-specific code is isolated: font registration in `src/ui/main.zig` (fontconfig or GDI), the fontconfig link in `build.zig`. See `docs/windows.md`.
 
 ## Theme
 

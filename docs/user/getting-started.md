@@ -42,6 +42,10 @@ A window titled "RE_iO Studio" with four tabs: Explorer, Transcription, Atlas, D
 
 RE_iO glyphs are stored and exported as private-use characters (for example `U+E000`). Plain text and CSV exports contain those characters and look like empty boxes anywhere the RE_iO Script font is missing, but the characters are intact and display once the font is installed. A PDF embeds the font, so it displays everywhere. Exports are written atomically to a file you choose and never overwrite anything else.
 
+## Windows
+
+Windows is a target but not yet supported; see `docs/windows.md` for what works (the command-line tool, verified under Wine) and what is unverified (the window). On Windows the font can be installed by right-clicking `REiO-Script.ttf` and choosing Install.
+
 ## Installing or selecting assets
 
 The font and glyph table are bundled (MIT). To use your own table, see step 3 above; to use the font in other programs, step 2. Do not assume you may redistribute files you did not create (`docs/data/asset-permissions.md`).

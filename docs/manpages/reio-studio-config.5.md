@@ -8,7 +8,7 @@ An optional TOML file read once at start-up by `reio-studio(1)` using toml-zig. 
 
 # FILES
 
-`$XDG_CONFIG_HOME/reio-studio/config.toml`, or `~/.config/reio-studio/config.toml` when `XDG_CONFIG_HOME` is unset, empty or not an absolute path. There is no system-wide file, no `--config` option and no environment override.
+`$XDG_CONFIG_HOME/reio-studio/config.toml`, or `~/.config/reio-studio/config.toml` when `XDG_CONFIG_HOME` is unset, empty or not an absolute path. On Windows: `%APPDATA%\reio-studio\config.toml` (fallback `%USERPROFILE%\AppData\Roaming\...`); write paths in TOML with forward slashes or doubled backslashes. There is no system-wide file, no `--config` option and no environment override.
 
 # SEARCH PATHS AND PRECEDENCE
 

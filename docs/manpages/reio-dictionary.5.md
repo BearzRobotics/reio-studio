@@ -86,7 +86,7 @@ Use **Import…** on it: the preview shows one new entry.
 
 # STORAGE AND BACKUPS
 
-The store is `$XDG_DATA_HOME/reio-studio/dictionary.json` (default `~/.local/share/reio-studio/dictionary.json`). It is rewritten atomically (temporary file, flush, rename) after every change, so there is nothing to save. If the file exists but cannot be read or is invalid, the program shows why, does **not** overwrite it, and changes stay in the window only; use **Export…** to keep them. To back up, copy the file or use **Export…**; to restore, copy it back or use **Import…**. Nothing is sent anywhere.
+The store is `$XDG_DATA_HOME/reio-studio/dictionary.json` (default `~/.local/share/reio-studio/dictionary.json`); on Windows `%APPDATA%\reio-studio\dictionary.json`. It is rewritten atomically (temporary file, flush, rename) after every change, so there is nothing to save. If the file exists but cannot be read or is invalid, the program shows why, does **not** overwrite it, and changes stay in the window only; use **Export…** to keep them. To back up, copy the file or use **Export…**; to restore, copy it back or use **Import…**. Nothing is sent anywhere.
 
 # COMPATIBILITY
 
